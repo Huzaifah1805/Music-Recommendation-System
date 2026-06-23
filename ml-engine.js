@@ -365,6 +365,9 @@ class MLEngine {
 
   // Returns all songs ranked with metadata and sub-scores breakdowns
   getRecommendations(userId, contextState, weights = { cf_user: 0.3, cf_mf: 0.2, cb: 0.3, context: 0.2 }) {
+    // Check if any context is active
+    const hasActiveContext = Object.values(contextState).some(val => val !== "");
+
     const list = this.songs.map(song => {
       const cfUserScore = this.predictRatingUserCF(userId, song.id);
       const cfMFScore = this.predictRatingMF(userId, song.id);
@@ -397,8 +400,19 @@ class MLEngine {
       };
     });
 
+    // If a mood/context is selected, strictly filter out songs that do not match the context criteria (threshold 3.4)
+    let filteredList = list;
+    if (hasActiveContext) {
+      filteredList = list.filter(item => item.subScores.context >= 3.4);
+      
+      // Fallback: If threshold is too strict and leaves no songs, return top 10 matches sorted by context
+      if (filteredList.length === 0) {
+        filteredList = [...list].sort((a, b) => b.subScores.context - a.subScores.context).slice(0, 10);
+      }
+    }
+
     // Sort descending by final score
-    return list.sort((a, b) => b.finalScore - a.finalScore);
+    return filteredList.sort((a, b) => b.finalScore - a.finalScore);
   }
 }
 
