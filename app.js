@@ -1,0 +1,538 @@
+// Harmonix ML Music Recommendation Engine - Main Controller
+// Binds UI events, manages playback simulations, and updates ML computations/visualizations
+
+document.addEventListener('DOMContentLoaded', () => {
+  // 1. Initial State Definition
+  const state = {
+    activeUserId: 0,
+    selectedSongId: 1,
+    playingSong: null,
+    isPlaying: false,
+    playbackTime: 0, // current progress in seconds
+    playbackDuration: 222, // total song duration in seconds
+    playbackInterval: null,
+    volume: 0.75,
+    contextState: { mood: '', activity: '', time: '' },
+    weights: { cf_user: 0.3, cf_mf: 0.2, cb: 0.3, context: 0.2 },
+    featureX: 'energy',
+    featureY: 'acousticness',
+    showExplanations: false,
+    autoTrainInterval: null,
+    isAutoTraining: false
+  };
+
+  // Instantiate ML Core & Visualizer Suite
+  const engine = new window.MLEngine(window.SONGS, window.USERS, window.RATING_MATRIX, window.CONTEXT_DEFS);
+  const visualizer = new window.MLVisualizer(engine);
+
+  // Initialize elements reference
+  const userSelector = document.getElementById('user-selector');
+  const userProfileDesc = document.getElementById('user-profile-desc');
+  
+  // Tab Elements
+  const navItems = document.querySelectorAll('.nav-item');
+  const tabPanels = document.querySelectorAll('.tab-panel');
+
+  // Sliders Reference
+  const sliders = {
+    cf_user: document.getElementById('weight-cf-user'),
+    cf_mf: document.getElementById('weight-cf-mf'),
+    cb: document.getElementById('weight-cb'),
+    context: document.getElementById('weight-context')
+  };
+
+  // Context Toggles
+  const contextMood = document.getElementById('context-mood');
+  const contextActivity = document.getElementById('context-activity');
+  const contextTime = document.getElementById('context-time');
+
+  // Player Elements
+  const btnPlayPause = document.getElementById('btn-play-pause');
+  const playPauseIcon = document.getElementById('play-pause-icon');
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next-track');
+  const miniTitle = document.getElementById('mini-title');
+  const miniArtist = document.getElementById('mini-artist');
+  const playerSongTitle = document.getElementById('player-song-title');
+  const playerSongArtist = document.getElementById('player-song-artist');
+  const playerSongAlbum = document.getElementById('player-song-album');
+  const playerArtMini = document.getElementById('player-art-mini');
+  const currentAlbumArt = document.getElementById('current-album-art');
+  const visualizerBars = document.getElementById('visualizer-bars');
+  const progressContainer = document.getElementById('progress-container');
+  const progressBarFill = document.getElementById('progress-bar-fill');
+  const currentTimeLabel = document.getElementById('current-time');
+  const totalDurationLabel = document.getElementById('total-duration');
+  const volumeContainer = document.getElementById('volume-container');
+  const volumeFill = document.getElementById('volume-fill');
+
+  // SVD Trainer Elements
+  const btnTrainEpochs = document.getElementById('btn-train-epochs');
+  const btnTrainLoop = document.getElementById('btn-train-loop');
+  const btnTrainReset = document.getElementById('btn-train-reset');
+  const mfLrInput = document.getElementById('mf-lr');
+  const mfLrValLabel = document.getElementById('lr-val');
+  const mfFactorsInput = document.getElementById('mf-factors');
+  const mfFactorsLabel = document.getElementById('latent-factors-val');
+  const trainerLogs = document.getElementById('trainer-logs');
+
+  // Dimension Selectors for Feature Map
+  const mapFeatureXSelect = document.getElementById('map-feature-x');
+  const mapFeatureYSelect = document.getElementById('map-feature-y');
+
+  // Genre legends population
+  const genreLegendsContainer = document.getElementById('genre-legends-container');
+
+  // 2. Initialize UI Components
+  function initUI() {
+    // Populate Users selection dropdown
+    engine.users.forEach(user => {
+      const option = document.createElement('option');
+      option.value = user.id;
+      option.textContent = user.name;
+      userSelector.appendChild(option);
+    });
+
+    updateUserProfileDesc();
+
+    // Populate Genre Legends
+    const uniqueGenres = [...new Set(engine.songs.map(s => s.genre))];
+    genreLegendsContainer.innerHTML = '';
+    uniqueGenres.forEach(genre => {
+      const item = document.createElement('div');
+      item.className = 'genre-legend-item';
+      
+      const box = document.createElement('div');
+      box.className = 'genre-color-box';
+      box.style.backgroundColor = visualizer.getGenreColor(genre);
+      
+      const span = document.createElement('span');
+      span.textContent = genre;
+      
+      item.appendChild(box);
+      item.appendChild(span);
+      genreLegendsContainer.appendChild(item);
+    });
+
+    // Select first song by default
+    selectSong(engine.songs[0].id);
+
+    // Initial calculations & renders
+    recalculateRecommendations();
+    drawActiveTabVisuals();
+  }
+
+  // 3. Update active user summary profile description
+  function updateUserProfileDesc() {
+    const user = engine.users[state.activeUserId];
+    if (user) {
+      userProfileDesc.innerHTML = `
+        <p><strong>Age:</strong> ${user.age}</p>
+        <p style="margin-top: 4px;"><strong>Tastes:</strong> ${user.preferredGenres.join(', ')}</p>
+        <p style="margin-top: 6px; font-style: italic;">"${user.description}"</p>
+      `;
+    }
+  }
+
+  // 4. Recommendation Pipeline Execution & UI Rendering
+  let currentRecs = [];
+  function recalculateRecommendations() {
+    currentRecs = engine.getRecommendations(state.activeUserId, state.contextState, state.weights);
+    renderRecommendationsTable();
+  }
+
+  function renderRecommendationsTable() {
+    const tbody = document.getElementById('recommendations-tbody');
+    tbody.innerHTML = '';
+
+    currentRecs.forEach((rec, idx) => {
+      const song = rec.song;
+      const tr = document.createElement('tr');
+      
+      if (song.id === state.selectedSongId) {
+        tr.className = 'playing';
+      }
+
+      // Handle explanations columns toggle
+      const table = document.querySelector('.songs-table');
+      if (state.showExplanations) {
+        table.classList.add('show-explain');
+      } else {
+        table.classList.remove('show-explain');
+      }
+
+      tr.innerHTML = `
+        <td>${idx + 1}</td>
+        <td>
+          <div style="font-weight: 600;">${song.title}</div>
+          <div style="font-size: 11px; color: var(--text-muted);">${song.artist}</div>
+        </td>
+        <td><span style="font-size: 11px; padding: 2px 6px; border-radius: 12px; background: rgba(255,255,255,0.05);">${song.genre}</span></td>
+        <td class="col-explain col-explain-val">${rec.subScores.cf_user.toFixed(2)}</td>
+        <td class="col-explain col-explain-val">${rec.subScores.cf_mf.toFixed(2)}</td>
+        <td class="col-explain col-explain-val">${rec.subScores.cb.toFixed(2)}</td>
+        <td class="col-explain col-explain-val">${rec.subScores.context.toFixed(2)}</td>
+        <td><span class="score-badge">${rec.finalScore.toFixed(2)}</span></td>
+      `;
+
+      tr.addEventListener('click', () => {
+        selectSong(song.id);
+        if (!state.isPlaying) {
+          togglePlayback();
+        } else {
+          // Restart progression
+          resetPlaybackProgress();
+        }
+      });
+
+      tbody.appendChild(tr);
+    });
+  }
+
+  // 5. Track Player Actions
+  function selectSong(songId) {
+    state.selectedSongId = songId;
+    const song = engine.songs.find(s => s.id === songId);
+    if (!song) return;
+
+    state.playingSong = song;
+
+    // Parse duration (e.g. "3:42") into seconds
+    const parts = song.duration.split(':');
+    state.playbackDuration = parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+    totalDurationLabel.textContent = song.duration;
+
+    // Update player displays
+    miniTitle.textContent = song.title;
+    miniArtist.textContent = song.artist;
+    playerSongTitle.textContent = song.title;
+    playerSongArtist.textContent = song.artist;
+    playerSongAlbum.textContent = song.album;
+
+    // Update cover art backgrounds
+    playerArtMini.style.background = song.coverColor;
+    currentAlbumArt.style.background = song.coverColor;
+
+    // Update selected states in table
+    const rows = document.querySelectorAll('#recommendations-tbody tr');
+    const recsIndex = currentRecs.findIndex(r => r.song.id === songId);
+    rows.forEach((row, idx) => {
+      if (idx === recsIndex) {
+        row.classList.add('playing');
+      } else {
+        row.classList.remove('playing');
+      }
+    });
+
+    resetPlaybackProgress();
+    drawActiveTabVisuals();
+  }
+
+  function resetPlaybackProgress() {
+    state.playbackTime = 0;
+    progressBarFill.style.width = '0%';
+    currentTimeLabel.textContent = '0:00';
+  }
+
+  function togglePlayback() {
+    if (!state.playingSong) return;
+
+    if (state.isPlaying) {
+      // Pause
+      state.isPlaying = false;
+      playPauseIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
+      visualizerBars.classList.remove('animating');
+      clearInterval(state.playbackInterval);
+    } else {
+      // Play
+      state.isPlaying = true;
+      playPauseIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+      visualizerBars.classList.add('animating');
+      
+      state.playbackInterval = setInterval(() => {
+        state.playbackTime++;
+        if (state.playbackTime >= state.playbackDuration) {
+          playNextSong();
+        } else {
+          updatePlaybackProgressUI();
+        }
+      }, 1000);
+    }
+  }
+
+  function updatePlaybackProgressUI() {
+    const pct = (state.playbackTime / state.playbackDuration) * 100;
+    progressBarFill.style.width = `${pct}%`;
+    
+    const minutes = Math.floor(state.playbackTime / 60);
+    const seconds = state.playbackTime % 60;
+    currentTimeLabel.textContent = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+  }
+
+  function playNextSong() {
+    // Find index of current song in recommendation playlist
+    const curIndex = currentRecs.findIndex(r => r.song.id === state.selectedSongId);
+    let nextIndex = curIndex + 1;
+    if (nextIndex >= currentRecs.length) nextIndex = 0; // loop
+    
+    selectSong(currentRecs[nextIndex].song.id);
+    resetPlaybackProgress();
+  }
+
+  function playPrevSong() {
+    const curIndex = currentRecs.findIndex(r => r.song.id === state.selectedSongId);
+    let prevIndex = curIndex - 1;
+    if (prevIndex < 0) prevIndex = currentRecs.length - 1;
+    
+    selectSong(currentRecs[prevIndex].song.id);
+    resetPlaybackProgress();
+  }
+
+  // 6. Navigation Tabs Controllers
+  navItems.forEach(btn => {
+    btn.addEventListener('click', () => {
+      navItems.forEach(n => n.classList.remove('active'));
+      tabPanels.forEach(p => p.classList.remove('active'));
+
+      btn.classList.add('active');
+      const tabId = btn.getAttribute('data-tab');
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+
+      drawActiveTabVisuals();
+    });
+  });
+
+  // 7. Visual Redrawing Orchestration based on Active Tab
+  function drawActiveTabVisuals() {
+    const activeTab = document.querySelector('.nav-item.active').getAttribute('data-tab');
+
+    // Always draw recommendations tab support visuals (Radar chart)
+    visualizer.drawRadarProfile('radar-profile-canvas', state.activeUserId, currentRecs);
+
+    if (activeTab === 'feature-map') {
+      visualizer.drawFeatureSpace('feature-space-canvas', currentRecs, state.activeUserId, state.featureX, state.featureY);
+    } else if (activeTab === 'matrix-heatmap') {
+      visualizer.drawUserItemMatrix('matrix-heatmap-canvas', state.activeUserId, state.selectedSongId);
+    } else if (activeTab === 'mf-svd') {
+      visualizer.drawLossCurve('loss-curve-canvas', engine.mfHistory);
+    }
+  }
+
+  // 8. Event Handlers Binding
+
+  // Toggle ML Explanations column
+  document.getElementById('btn-explain-toggle').addEventListener('click', (e) => {
+    state.showExplanations = !state.showExplanations;
+    e.target.textContent = state.showExplanations ? 'Hide ML Explanations' : 'Show ML Explanations';
+    renderRecommendationsTable();
+  });
+
+  // Active User Selector changes
+  userSelector.addEventListener('change', (e) => {
+    state.activeUserId = parseInt(e.target.value, 10);
+    updateUserProfileDesc();
+    recalculateRecommendations();
+    drawActiveTabVisuals();
+  });
+
+  // Weight Sliders listeners
+  function getSlidersSum() {
+    return parseInt(sliders.cf_user.value) + 
+           parseInt(sliders.cf_mf.value) + 
+           parseInt(sliders.cb.value) + 
+           parseInt(sliders.context.value);
+  }
+
+  function handleSliderChange(key) {
+    const rawVal = parseInt(sliders[key].value);
+    
+    // Normalize and assign updated weights
+    const sum = getSlidersSum();
+    if (sum === 0) return; // avoid zero division
+
+    state.weights.cf_user = parseInt(sliders.cf_user.value) / sum;
+    state.weights.cf_mf = parseInt(sliders.cf_mf.value) / sum;
+    state.weights.cb = parseInt(sliders.cb.value) / sum;
+    state.weights.context = parseInt(sliders.context.value) / sum;
+
+    // Update labels UI
+    document.getElementById('weight-cf-user-val').textContent = `${Math.round(state.weights.cf_user * 100)}%`;
+    document.getElementById('weight-cf-mf-val').textContent = `${Math.round(state.weights.cf_mf * 100)}%`;
+    document.getElementById('weight-cb-val').textContent = `${Math.round(state.weights.cb * 100)}%`;
+    document.getElementById('weight-context-val').textContent = `${Math.round(state.weights.context * 100)}%`;
+
+    recalculateRecommendations();
+    drawActiveTabVisuals();
+  }
+
+  Object.keys(sliders).forEach(key => {
+    sliders[key].addEventListener('input', () => handleSliderChange(key));
+  });
+
+  // Context Selection changes
+  const handleContextChange = () => {
+    state.contextState.mood = contextMood.value;
+    state.contextState.activity = contextActivity.value;
+    state.contextState.time = contextTime.value;
+
+    recalculateRecommendations();
+    drawActiveTabVisuals();
+  };
+
+  contextMood.addEventListener('change', handleContextChange);
+  contextActivity.addEventListener('change', handleContextChange);
+  contextTime.addEventListener('change', handleContextChange);
+
+  // Player controls mapping
+  btnPlayPause.addEventListener('click', togglePlayback);
+  btnNext.addEventListener('click', playNextSong);
+  btnPrev.addEventListener('click', playPrevSong);
+
+  // volume progress container clicks
+  volumeContainer.addEventListener('click', (e) => {
+    const rect = volumeContainer.getBoundingClientRect();
+    const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    volumeFill.style.width = `${pct * 100}%`;
+    state.volume = pct;
+  });
+
+  // song progress bar clicking
+  progressContainer.addEventListener('click', (e) => {
+    if (!state.playingSong) return;
+    const rect = progressContainer.getBoundingClientRect();
+    const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    state.playbackTime = Math.floor(pct * state.playbackDuration);
+    updatePlaybackProgressUI();
+  });
+
+  // Dimension mapping selectors (Feature Space tab)
+  mapFeatureXSelect.addEventListener('change', (e) => {
+    state.featureX = e.target.value;
+    drawActiveTabVisuals();
+  });
+
+  mapFeatureYSelect.addEventListener('change', (e) => {
+    state.featureY = e.target.value;
+    drawActiveTabVisuals();
+  });
+
+  // Interactive mousehover tooltip inside Feature Space Map
+  const fsCanvas = document.getElementById('feature-space-canvas');
+  fsCanvas.addEventListener('mousemove', (e) => {
+    const rect = fsCanvas.getBoundingClientRect();
+    // Translate mouse coordinates to local Canvas coordinates
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+
+    const hovered = visualizer.detectSongHover('feature-space-canvas', mx, my, currentRecs, state.featureX, state.featureY);
+    
+    // Trigger redraw only on hovered song state transition to prevent excessive redraw cycles
+    visualizer.drawFeatureSpace('feature-space-canvas', currentRecs, state.activeUserId, state.featureX, state.featureY);
+  });
+
+  fsCanvas.addEventListener('mouseleave', () => {
+    visualizer.hoveredSong = null;
+    visualizer.drawFeatureSpace('feature-space-canvas', currentRecs, state.activeUserId, state.featureX, state.featureY);
+  });
+
+  // 9. SGD SVD Latent Matrix Factorization Trainer logic
+  mfLrInput.addEventListener('input', (e) => {
+    const val = parseInt(e.target.value, 10) / 1000;
+    engine.lr = val;
+    mfLrValLabel.textContent = val.toFixed(3);
+  });
+
+  mfFactorsInput.addEventListener('input', (e) => {
+    const val = parseInt(e.target.value, 10);
+    engine.numLatentFactors = val;
+    mfFactorsLabel.textContent = val;
+    logMessage(`Latent factor count updated to k=${val}. Click Reset to apply change.`);
+  });
+
+  btnTrainReset.addEventListener('click', () => {
+    engine.initMatrixFactorization();
+    logMessage("Latent factor weights re-initialized randomly. RMSE reset.");
+    drawActiveTabVisuals();
+    recalculateRecommendations();
+  });
+
+  btnTrainEpochs.addEventListener('click', () => {
+    runTrainingEpochs(50);
+  });
+
+  btnTrainLoop.addEventListener('click', () => {
+    if (state.isAutoTraining) {
+      // Pause loop
+      state.isAutoTraining = false;
+      clearInterval(state.autoTrainInterval);
+      btnTrainLoop.textContent = 'Auto-Train (Loop)';
+      btnTrainLoop.classList.remove('btn-danger');
+      btnTrainLoop.classList.add('btn-secondary');
+      logMessage("Auto-training suspended.");
+    } else {
+      // Start loop
+      state.isAutoTraining = true;
+      btnTrainLoop.textContent = 'Pause Auto-Train';
+      btnTrainLoop.classList.remove('btn-secondary');
+      btnTrainLoop.classList.add('btn-danger');
+      logMessage("Auto-training loop started (1 epoch/100ms).");
+
+      state.autoTrainInterval = setInterval(() => {
+        const rmse = engine.trainMFEpoch();
+        const epoch = engine.mfHistory.length + 1;
+        engine.mfHistory.push({ epoch, rmse });
+        
+        // Render logs every 10 epochs to keep buffer readable
+        if (epoch % 10 === 0) {
+          logMessage(`Epoch ${epoch} - RMSE: ${rmse.toFixed(5)}`);
+        }
+
+        drawActiveTabVisuals();
+        recalculateRecommendations();
+      }, 100);
+    }
+  });
+
+  function runTrainingEpochs(count) {
+    logMessage(`Training ${count} epochs via Stochastic Gradient Descent...`);
+    const statusText = document.getElementById('status-text');
+    const statusDot = document.querySelector('.status-dot');
+
+    statusText.textContent = "SGD Training in progress...";
+    statusDot.className = "status-dot orange";
+
+    let i = 0;
+    function step() {
+      if (i < count) {
+        const rmse = engine.trainMFEpoch();
+        const epoch = engine.mfHistory.length + 1;
+        engine.mfHistory.push({ epoch, rmse });
+
+        if (i % 10 === 0 || i === count - 1) {
+          logMessage(`Epoch ${epoch} - RMSE: ${rmse.toFixed(5)}`);
+        }
+
+        i++;
+        drawActiveTabVisuals();
+        recalculateRecommendations();
+        requestAnimationFrame(step);
+      } else {
+        statusText.textContent = "Recommendation Engine Online";
+        statusDot.className = "status-dot green";
+        logMessage(`Training complete. Final SVD RMSE: ${engine.mfHistory[engine.mfHistory.length - 1].rmse.toFixed(6)}`);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  function logMessage(text) {
+    const div = document.createElement('div');
+    div.textContent = `[${new Date().toLocaleTimeString()}] ${text}`;
+    trainerLogs.appendChild(div);
+    // Auto-scroll console logs
+    trainerLogs.scrollTop = trainerLogs.scrollHeight;
+  }
+
+  // Initialize!
+  initUI();
+});
