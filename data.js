@@ -372,6 +372,112 @@ const CONTEXT_DEFS = {
   }
 };
 
+// ==========================================
+// DYNAMIC 1000+ SONG DATA GENERATOR
+// ==========================================
+const teluguPrefixes = [
+  "Nee", "Chinni", "Ranga", "Chitti", "Kallu", "Manasu", "Prema", "Raja", "Siri", "Bangaru",
+  "Pilla", "Adiga", "Srivalli", "Nuvve", "Kala", "Gunde", "Pranam", "Vellipoke", "Ooru", "Dosti",
+  "Katha", "Mellaga", "Chusa", "Skanda", "Skanda Mass", "DJ", "Tillu", "Baby", "Garam", "Dhamaka"
+];
+const teluguSuffixes = [
+  "Chuttu", "Bulbul", "Ranga", "Naa Bulbul", "Chusi", "Kavale", "Meghalila", "Priyathama", "Samudram", "Vesta",
+  "Raja", "Mava", "Kallaloo", "Pranama", "Ninnu", "Kori", "Geetha", "Glow", "Bhomma", "Antava",
+  "Chinnadana", "Dheera", "Kallavaa", "Karagani", "Aagalamu", "Bulreddy", "Mass Beat", "Theme", "Sanchari", "Yedalo"
+];
+const teluguArtists = [
+  "Sid Sriram", "Rahul Sipligunj", "Kaala Bhairava", "Anurag Kulkarni", "Armaan Malik", "Ram Miriyala", 
+  "Vijay Yesudas", "Chinmayi Sripada", "Anirudh Ravichander", "K.S. Chithra", "Sreerama Chandra", 
+  "S.P. Balasubrahmanyam", "Karthik", "Haricharan", "Shreya Ghoshal", "Inno Genga", "Sunitha", "Geetha Madhuri"
+];
+const teluguAlbums = [
+  "Ala Vaikunthapurramuloo", "RRR", "Pushpa: The Rise", "Geetha Govindam", "Baby", "Majili", 
+  "Ninnu Kori", "Devara: Part 1", "Skanda", "Jathi Ratnalu", "Sita Ramam", "Jailer", "Bheeshma", 
+  "Gang Leader", "Oye!", "Varsham", "Uppena", "Arya", "Arya 2", "Magadheera", "Baahubali", "Baahubali 2"
+];
+const genresList = ["Mass Dance", "Melodic Pop", "Acoustic Classical", "Melancholic Acoustic", "Lo-Fi Chill"];
+
+// Generate 1000 additional songs programmatically
+for (let i = 26; i <= 1025; i++) {
+  const genre = genresList[Math.floor(Math.random() * genresList.length)];
+  
+  const prefix = teluguPrefixes[Math.floor(Math.random() * teluguPrefixes.length)];
+  const suffix = teluguSuffixes[Math.floor(Math.random() * teluguSuffixes.length)];
+  let title = `${prefix} ${suffix}`;
+  if (i % 3 === 0) title += ` (Part ${Math.floor(i / 100) + 1})`;
+
+  const artist = teluguArtists[Math.floor(Math.random() * teluguArtists.length)];
+  const album = teluguAlbums[Math.floor(Math.random() * teluguAlbums.length)];
+  
+  // Format duration (3:00 to 5:30)
+  const min = Math.floor(Math.random() * 3) + 3;
+  const sec = Math.floor(Math.random() * 60);
+  const duration = `${min}:${sec < 10 ? '0' : ''}${sec}`;
+
+  // Cover gradient color
+  const color1 = '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
+  const color2 = '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
+  const coverColor = `linear-gradient(135deg, ${color1}, ${color2})`;
+
+  // Realistic audio features mapping
+  let features = {};
+  if (genre === "Mass Dance") {
+    features = {
+      energy: Math.round((0.8 + Math.random() * 0.18) * 100) / 100,
+      danceability: Math.round((0.78 + Math.random() * 0.18) * 100) / 100,
+      acousticness: Math.round((0.01 + Math.random() * 0.15) * 100) / 100,
+      valence: Math.round((0.6 + Math.random() * 0.35) * 100) / 100,
+      tempo: Math.floor(115 + Math.random() * 25)
+    };
+  } else if (genre === "Melodic Pop") {
+    features = {
+      energy: Math.round((0.6 + Math.random() * 0.22) * 100) / 100,
+      danceability: Math.round((0.65 + Math.random() * 0.22) * 100) / 100,
+      acousticness: Math.round((0.15 + Math.random() * 0.3) * 100) / 100,
+      valence: Math.round((0.55 + Math.random() * 0.33) * 100) / 100,
+      tempo: Math.floor(95 + Math.random() * 25)
+    };
+  } else if (genre === "Acoustic Classical") {
+    features = {
+      energy: Math.round((0.3 + Math.random() * 0.25) * 100) / 100,
+      danceability: Math.round((0.45 + Math.random() * 0.2) * 100) / 100,
+      acousticness: Math.round((0.6 + Math.random() * 0.3) * 100) / 100,
+      valence: Math.round((0.45 + Math.random() * 0.3) * 100) / 100,
+      tempo: Math.floor(80 + Math.random() * 20)
+    };
+  } else if (genre === "Melancholic Acoustic") {
+    features = {
+      energy: Math.round((0.2 + Math.random() * 0.25) * 100) / 100,
+      danceability: Math.round((0.35 + Math.random() * 0.2) * 100) / 100,
+      acousticness: Math.round((0.65 + Math.random() * 0.25) * 100) / 100,
+      valence: Math.round((0.2 + Math.random() * 0.3) * 100) / 100,
+      tempo: Math.floor(70 + Math.random() * 20)
+    };
+  } else { // Lo-Fi Chill
+    features = {
+      energy: Math.round((0.3 + Math.random() * 0.2) * 100) / 100,
+      danceability: Math.round((0.6 + Math.random() * 0.2) * 100) / 100,
+      acousticness: Math.round((0.4 + Math.random() * 0.3) * 100) / 100,
+      valence: Math.round((0.5 + Math.random() * 0.3) * 100) / 100,
+      tempo: Math.floor(80 + Math.random() * 20)
+    };
+  }
+
+  const audioUrl = `https://www.soundhelix.com/examples/mp3/SoundHelix-Song-${(i % 16) + 1}.mp3`;
+
+  SONGS.push({
+    id: i,
+    title,
+    artist,
+    album,
+    genre,
+    duration,
+    coverColor,
+    audioUrl,
+    features
+  });
+}
+
 // Export to window object for browser import
 window.SONGS = SONGS;
 window.USERS = USERS;

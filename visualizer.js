@@ -214,8 +214,19 @@ class MLVisualizer {
     const gridH = height - topMargin - 15;
 
     const numUsers = this.engine.users.length;
-    const numSongs = this.engine.songs.length;
+    
+    // Display a maximum of 40 songs in the heatmap to keep cells readable.
+    // Ensure the currently selected song is always included.
+    const displaySongs = this.engine.songs.slice(0, 40);
+    const selectedIdx = displaySongs.findIndex(s => s.id === selectedSongId);
+    if (selectedIdx === -1) {
+      const selectedSong = this.engine.songs.find(s => s.id === selectedSongId);
+      if (selectedSong) {
+        displaySongs[displaySongs.length - 1] = selectedSong;
+      }
+    }
 
+    const numSongs = displaySongs.length;
     const cellW = gridW / numSongs;
     const cellH = gridH / numUsers;
 
@@ -240,7 +251,7 @@ class MLVisualizer {
     // Draw Heatmap Cells
     for (let u = 0; u < numUsers; u++) {
       for (let s = 0; s < numSongs; s++) {
-        const song = this.engine.songs[s];
+        const song = displaySongs[s];
         const ratings = this.engine.ratingMatrix[u] || {};
         const rating = ratings[song.id];
 
@@ -291,7 +302,7 @@ class MLVisualizer {
     ctx.textAlign = 'center';
     for (let s = 0; s < numSongs; s++) {
       const cx = leftMargin + s * cellW;
-      ctx.fillText(this.engine.songs[s].id, cx + cellW / 2, topMargin - 8);
+      ctx.fillText(displaySongs[s].id, cx + cellW / 2, topMargin - 8);
     }
   }
 
