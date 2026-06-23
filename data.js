@@ -397,8 +397,8 @@ const teluguAlbums = [
 ];
 const genresList = ["Mass Dance", "Melodic Pop", "Acoustic Classical", "Melancholic Acoustic", "Lo-Fi Chill"];
 
-// Generate 1000 additional songs programmatically
-for (let i = 26; i <= 1025; i++) {
+// Generate 5000 additional songs programmatically
+for (let i = 26; i <= 5025; i++) {
   const genre = genresList[Math.floor(Math.random() * genresList.length)];
   
   const prefix = teluguPrefixes[Math.floor(Math.random() * teluguPrefixes.length)];
