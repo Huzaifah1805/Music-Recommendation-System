@@ -334,6 +334,11 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         ytPlayer.cueVideoById(song.youtubeId);
       }
+    } else {
+      if (state.isPlaying) {
+        startLocalProgressPolling();
+        startSynthSequencer();
+      }
     }
     
     drawActiveTabVisuals();
@@ -344,9 +349,24 @@ document.addEventListener('DOMContentLoaded', () => {
     progressBarFill.style.width = '0%';
     currentTimeLabel.textContent = '0:00';
     stopSynthSequencer();
+    stopProgressPolling();
     if (ytPlayer && ytReady && typeof ytPlayer.seekTo === 'function') {
       ytPlayer.seekTo(0, true);
     }
+  }
+
+  function startLocalProgressPolling() {
+    stopProgressPolling();
+    progressInterval = setInterval(() => {
+      if (state.isPlaying) {
+        state.playbackTime++;
+        if (state.playbackTime >= state.playbackDuration) {
+          playNextSong();
+        } else {
+          updatePlaybackProgressUI();
+        }
+      }
+    }, 1000);
   }
 
   function togglePlayback() {
@@ -354,15 +374,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
     initAudioContext();
 
-    if (state.isPlaying) {
-      // Pause
-      if (ytPlayer && ytReady && typeof ytPlayer.pauseVideo === 'function') {
+    if (ytPlayer && ytReady && typeof ytPlayer.playVideo === 'function') {
+      if (state.isPlaying) {
         ytPlayer.pauseVideo();
+      } else {
+        ytPlayer.playVideo();
       }
     } else {
-      // Play
-      if (ytPlayer && ytReady && typeof ytPlayer.playVideo === 'function') {
-        ytPlayer.playVideo();
+      // Local fallback mode when YouTube API is offline/blocked/file-sandbox restricted
+      if (state.isPlaying) {
+        // Pause local play
+        state.isPlaying = false;
+        playPauseIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
+        visualizerBars.classList.remove('animating');
+        stopProgressPolling();
+        stopSynthSequencer();
+      } else {
+        // Play local play
+        state.isPlaying = true;
+        playPauseIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+        visualizerBars.classList.add('animating');
+        
+        startLocalProgressPolling();
+        startSynthSequencer();
       }
     }
   }
