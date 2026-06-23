@@ -21,6 +21,17 @@ document.addEventListener('DOMContentLoaded', () => {
     isAutoTraining: false
   };
 
+  // Local storage cache for Spotify results to persist resolved tracks back in dataset
+  let spotifyCache = {};
+  try {
+    const cached = localStorage.getItem('spotify_cache');
+    if (cached) {
+      spotifyCache = JSON.parse(cached);
+    }
+  } catch (e) {
+    console.error("Failed to parse spotify_cache:", e);
+  }
+
   // Instantiate ML Core & Visualizer Suite
   const engine = new window.MLEngine(window.SONGS, window.USERS, window.RATING_MATRIX, window.CONTEXT_DEFS);
   const visualizer = new window.MLVisualizer(engine);
@@ -85,6 +96,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 2. Initialize UI Components
   function initUI() {
+    // Apply cached Spotify information to dataset songs
+    engine.songs.forEach(song => {
+      if (spotifyCache[song.id]) {
+        const cachedData = spotifyCache[song.id];
+        song.spotifyId = cachedData.id;
+        song.spotifyUrl = cachedData.url;
+        song.spotifyName = cachedData.name;
+        song.spotifyArtist = cachedData.artist;
+      }
+    });
+
     // Populate Users selection dropdown
     engine.users.forEach(user => {
       const option = document.createElement('option');
@@ -291,6 +313,89 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function updateSpotifyUI(song) {
+    const spotifyMeta = document.getElementById('spotify-meta');
+    const spotifyMetaName = document.getElementById('spotify-meta-name');
+    const spotifyMetaUrl = document.getElementById('spotify-meta-url');
+
+    if (!spotifyMeta || !spotifyMetaName || !spotifyMetaUrl) return;
+
+    if (song && song.spotifyName && song.spotifyUrl) {
+      spotifyMeta.style.display = 'block';
+      spotifyMetaName.textContent = `${song.spotifyName} - ${song.spotifyArtist || song.artist}`;
+      spotifyMetaUrl.href = song.spotifyUrl;
+      spotifyMetaUrl.textContent = song.spotifyUrl;
+    } else {
+      spotifyMeta.style.display = 'none';
+      spotifyMetaName.textContent = '';
+      spotifyMetaUrl.href = '#';
+      spotifyMetaUrl.textContent = '';
+    }
+  }
+
+  async function syncSpotifyTrack(song) {
+    const spotifyWidget = document.getElementById('spotify-widget');
+    const spotifyLink = document.getElementById('spotify-link');
+    const tokenInput = document.getElementById('spotify-token');
+    const token = tokenInput ? tokenInput.value.trim() : '';
+
+    // If song already has Spotify data resolved, use it directly!
+    if (song.spotifyId && song.spotifyUrl) {
+      if (spotifyWidget) spotifyWidget.src = `https://open.spotify.com/embed/track/${song.spotifyId}`;
+      if (spotifyLink) spotifyLink.href = song.spotifyUrl;
+      updateSpotifyUI(song);
+      return;
+    }
+
+    if (token) {
+      try {
+        const query = `track:${song.title} artist:${song.artist}`;
+        const response = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(query)}&type=track&limit=1`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.tracks && data.tracks.items.length > 0) {
+            const track = data.tracks.items[0];
+            
+            // Store inside song object in dataset!
+            song.spotifyId = track.id;
+            song.spotifyUrl = track.external_urls.spotify;
+            song.spotifyName = track.name;
+            song.spotifyArtist = track.artists.map(a => a.name).join(', ');
+
+            // Store inside persistent localStorage cache
+            spotifyCache[song.id] = {
+              id: track.id,
+              url: track.external_urls.spotify,
+              name: track.name,
+              artist: track.artists.map(a => a.name).join(', ')
+            };
+            localStorage.setItem('spotify_cache', JSON.stringify(spotifyCache));
+
+            if (spotifyWidget) spotifyWidget.src = `https://open.spotify.com/embed/track/${track.id}`;
+            if (spotifyLink) spotifyLink.href = track.external_urls.spotify;
+            updateSpotifyUI(song);
+            return;
+          }
+        } else if (response.status === 401) {
+          console.warn("Spotify token expired or unauthorized.");
+        }
+      } catch (e) {
+        console.error("Failed to query Spotify Search API:", e);
+      }
+    }
+
+    // Fallback: point to Spotify web search query and load a default track ID
+    const fallbackSearch = `https://open.spotify.com/search/${encodeURIComponent(song.title + ' ' + song.artist)}`;
+    if (spotifyLink) spotifyLink.href = fallbackSearch;
+    if (spotifyWidget) spotifyWidget.src = `https://open.spotify.com/embed/track/2Wn9hIeCqXN73aVnLg6vVb`; // default track placeholder
+    updateSpotifyUI(null);
+  }
+
   function selectSong(songId) {
     state.selectedSongId = songId;
     const song = engine.songs.find(s => s.id === songId);
@@ -341,6 +446,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
     
+    // Sync Spotify widget
+    syncSpotifyTrack(song);
+
     drawActiveTabVisuals();
   }
 
@@ -596,6 +704,23 @@ document.addEventListener('DOMContentLoaded', () => {
     e.target.textContent = state.showExplanations ? 'Hide ML Explanations' : 'Show ML Explanations';
     renderRecommendationsTable();
   });
+
+  // Spotify OAuth Token input storage and sync
+  const tokenInput = document.getElementById('spotify-token');
+  const storedToken = localStorage.getItem('spotify_token');
+  if (storedToken && tokenInput) {
+    tokenInput.value = storedToken;
+  }
+  if (tokenInput) {
+    tokenInput.addEventListener('input', (e) => {
+      const tokenVal = e.target.value.trim();
+      localStorage.setItem('spotify_token', tokenVal);
+      // Re-sync currently selected song if token is updated
+      if (state.playingSong) {
+        syncSpotifyTrack(state.playingSong);
+      }
+    });
+  }
 
   // Active User Selector changes
   userSelector.addEventListener('change', (e) => {

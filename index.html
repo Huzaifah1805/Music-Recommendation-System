@@ -92,6 +92,14 @@
           <input type="range" id="weight-context" min="0" max="100" value="20">
         </div>
       </div>
+
+      <!-- Spotify API Configuration -->
+      <div class="sidebar-section" style="border-top: 1px solid var(--card-border); padding-top: 18px;">
+        <h3>Spotify Integration</h3>
+        <p class="section-desc">Provide a Spotify Developer Token to search & load tracks dynamically from the Spotify API.</p>
+        <input type="password" id="spotify-token" class="custom-select" placeholder="Paste Spotify OAuth Token" style="margin-top: 8px;">
+        <a href="https://developer.spotify.com/documentation/web-api/reference/search" target="_blank" class="section-desc" style="color: var(--accent-cyan); text-decoration: underline; margin-top: 6px; display: block;">Get Web API Token</a>
+      </div>
     </aside>
 
     <!-- Main Content Area -->
@@ -188,10 +196,32 @@
                     <span class="bar"></span>
                   </div>
                 </div>
-                <div class="player-info">
+                <div class="player-info" style="width: 100%;">
                   <h3 id="player-song-title">Select a Track</h3>
                   <p id="player-song-artist">Click on any song in the playlist</p>
-                  <p id="player-song-album" class="album-subtitle"></p>
+                  <p id="player-song-album" class="album-subtitle" style="margin-bottom: 12px;"></p>
+                  
+                  <!-- Spotify Meta Info -->
+                  <div id="spotify-meta" style="margin-top: 10px; font-size: 12px; color: var(--text-muted); display: none; width: 100%;">
+                    <span style="display: inline-flex; align-items: center; gap: 6px; color: #1DB954;">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.586 14.424c-.18.295-.565.387-.86.207-2.377-1.454-5.37-1.783-8.893-.982-.336.075-.668-.135-.744-.47-.077-.337.135-.668.47-.743 3.856-.88 7.15-.502 9.822 1.13.295.18.387.563.205.858zm1.225-2.72c-.228.368-.713.49-1.08.262-2.72-1.67-6.87-2.15-10.075-1.182-.413.125-.85-.107-.975-.52-.125-.413.107-.85.52-.975 3.66-1.112 8.224-.57 11.35 1.348.366.226.487.712.26 1.08zm.106-2.833C14.385 8.8 8.56 8.61 5.176 9.637c-.542.164-1.11-.147-1.275-.69-.164-.543.147-1.11.69-1.275 3.89-1.18 10.33-.966 14.37 1.433.486.29.643.918.353 1.405-.29.486-.918.643-1.405.353z"/></svg>
+                      Spotify Match: <span id="spotify-meta-name" style="font-weight: 600; color: var(--text-light);"></span>
+                    </span>
+                    <div style="margin-top: 4px; word-break: break-all;">
+                      URL: <a id="spotify-meta-url" href="" target="_blank" style="color: var(--accent-cyan); text-decoration: underline;"></a>
+                    </div>
+                  </div>
+                  
+                  <!-- Spotify Embed IFrame & Link -->
+                  <div id="spotify-player-container" style="width: 100%; border-top: 1px solid var(--card-border); padding-top: 12px; margin-top: 12px;">
+                    <iframe id="spotify-widget" src="https://open.spotify.com/embed/track/2Wn9hIeCqXN73aVnLg6vVb" width="100%" height="80" frameBorder="0" allowtransparency="true" allow="encrypted-media"></iframe>
+                    <div style="display: flex; justify-content: center; gap: 10px; margin-top: 8px;">
+                      <a id="spotify-link" href="https://open.spotify.com" target="_blank" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
+                        <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" style="color: #1DB954;"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.586 14.424c-.18.295-.565.387-.86.207-2.377-1.454-5.37-1.783-8.893-.982-.336.075-.668-.135-.744-.47-.077-.337.135-.668.47-.743 3.856-.88 7.15-.502 9.822 1.13.295.18.387.563.205.858zm1.225-2.72c-.228.368-.713.49-1.08.262-2.72-1.67-6.87-2.15-10.075-1.182-.413.125-.85-.107-.975-.52-.125-.413.107-.85.52-.975 3.66-1.112 8.224-.57 11.35 1.348.366.226.487.712.26 1.08zm.106-2.833C14.385 8.8 8.56 8.61 5.176 9.637c-.542.164-1.11-.147-1.275-.69-.164-.543.147-1.11.69-1.275 3.89-1.18 10.33-.966 14.37 1.433.486.29.643.918.353 1.405-.29.486-.918.643-1.405.353z"/></svg>
+                        Open on Spotify
+                      </a>
+                    </div>
+                  </div>
                 </div>
               </div>
 

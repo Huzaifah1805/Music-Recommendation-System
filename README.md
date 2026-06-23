@@ -56,6 +56,30 @@ $$\text{Update: } Q_i \leftarrow Q_i + \gamma (e_{u,i} P_u - \lambda Q_i)$$
 
 ## 🚀 How to Run
 
-1. Clone or download this repository.
-2. Double-click **`index.html`** or open it inside any modern web browser.
-3. Switch user profiles, toggle context parameters, adjust slider weights, or go to the **SVD Trainer** tab to start training latent factors.
+### Method 1: Direct Browser Launch (Local Development)
+1. Double-click **`index.html`** or serve it using any simple local HTTP server:
+   ```bash
+   python -m http.server 8000
+   ```
+2. Open your browser to `http://localhost:8000`.
+
+### Method 2: Streamlit Application (Local & Cloud)
+1. Install Streamlit dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. Run the Streamlit app:
+   ```bash
+   streamlit run streamlit_app.py
+   ```
+3. Open your browser to the URL displayed in the terminal (usually `http://localhost:8501`).
+
+---
+
+## ☁️ Deployment to Streamlit Cloud
+
+To host this application for free on Streamlit Community Cloud:
+1. Push all files (including `streamlit_app.py` and `requirements.txt`) to a public GitHub repository.
+2. Sign in to [Streamlit Community Cloud](https://share.streamlit.io/).
+3. Click **New app** and select your repository, branch, and set the entrypoint file to `streamlit_app.py`.
+4. Click **Deploy!** Your music recommendation sandbox will be live and shareable.
