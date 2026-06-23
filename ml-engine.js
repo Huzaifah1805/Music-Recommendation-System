@@ -306,8 +306,16 @@ class MLEngine {
   // ==========================================
 
   // Returns contextual score matching song features with target changes [0.0 - 5.0]
-  getContextualMatchingScore(song, contextState) {
-    const defaultPrefs = { energy: 0.5, danceability: 0.5, acousticness: 0.5, valence: 0.5, tempo: 110 };
+  getContextualMatchingScore(userId, song, contextState) {
+    // Get User preferences average vector
+    const userPrefVec = this.createUserPreferenceVector(userId);
+    const userPrefs = {
+      energy: userPrefVec[0],
+      danceability: userPrefVec[1],
+      acousticness: userPrefVec[2],
+      valence: userPrefVec[3],
+      tempo: 60 + userPrefVec[4] * 100
+    };
     
     // Aggregate context changes
     let targetDeltas = { energy: 0, danceability: 0, acousticness: 0, valence: 0, tempo: 0 };
@@ -327,12 +335,12 @@ class MLEngine {
     // If no context applied, matching is neutral
     if (activeFactors === 0) return 3.5;
 
-    // Calculate dynamic target features
-    const targetEnergy = Math.max(0.05, Math.min(0.95, defaultPrefs.energy + targetDeltas.energy));
-    const targetDance  = Math.max(0.05, Math.min(0.95, defaultPrefs.danceability + targetDeltas.danceability));
-    const targetAcous  = Math.max(0.05, Math.min(0.95, defaultPrefs.acousticness + targetDeltas.acousticness));
-    const targetVal    = Math.max(0.05, Math.min(0.95, defaultPrefs.valence + targetDeltas.valence));
-    const targetTempo  = Math.max(60, Math.min(160, defaultPrefs.tempo + targetDeltas.tempo));
+    // Calculate dynamic target features based on user baseline + mood shifts
+    const targetEnergy = Math.max(0.01, Math.min(0.99, userPrefs.energy + targetDeltas.energy));
+    const targetDance  = Math.max(0.01, Math.min(0.99, userPrefs.danceability + targetDeltas.danceability));
+    const targetAcous  = Math.max(0.01, Math.min(0.99, userPrefs.acousticness + targetDeltas.acousticness));
+    const targetVal    = Math.max(0.01, Math.min(0.99, userPrefs.valence + targetDeltas.valence));
+    const targetTempo  = Math.max(60, Math.min(160, userPrefs.tempo + targetDeltas.tempo));
 
     // Calculate distance (Euclidean metric) in normalized space
     const normTargetTempo = (targetTempo - 60) / 100;
@@ -347,7 +355,6 @@ class MLEngine {
 
     const distance = Math.sqrt(diffSq);
     // Convert distance to standard score [1.0 to 5.0]. Smaller distance = higher score.
-    // Max distance is ~sqrt(1.5+1.2+1.2+0.8+1.0) = sqrt(5.7) = 2.38
     const score = 5.0 - (distance / 2.38) * 4.0;
     return Math.max(1.0, score);
   }
@@ -362,7 +369,7 @@ class MLEngine {
       const cfUserScore = this.predictRatingUserCF(userId, song.id);
       const cfMFScore = this.predictRatingMF(userId, song.id);
       const cbScore = this.predictRatingContentCB(userId, song);
-      const contextScore = this.getContextualMatchingScore(song, contextState);
+      const contextScore = this.getContextualMatchingScore(userId, song, contextState);
 
       // Normalize weights
       const totalWeight = weights.cf_user + weights.cf_mf + weights.cb + weights.context;
