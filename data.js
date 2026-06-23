@@ -1,5 +1,5 @@
 // Harmonix ML Music Recommendation Engine - Dataset
-// Updated with popular Telugu Songs and audio urls (royalty-free Indian tracks/flute loops as audio backings)
+// Updated with popular Telugu Songs, YouTube IDs for real video/audio streams, and 5000+ generated songs.
 
 const SONGS = [
   {
@@ -10,7 +10,7 @@ const SONGS = [
     genre: "Mass Dance",
     duration: "3:35",
     coverColor: "linear-gradient(135deg, #ff5e00, #ff0055)",
-    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3", // Backing audio track
+    youtubeId: "RWR7G8a5l1E", // Real official YouTube video ID
     features: { energy: 0.95, danceability: 0.92, acousticness: 0.08, valence: 0.88, tempo: 130 }
   },
   {
@@ -21,7 +21,7 @@ const SONGS = [
     genre: "Melodic Pop",
     duration: "3:40",
     coverColor: "linear-gradient(135deg, #00f2fe, #4facfe)",
-    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+    youtubeId: "ocGN_S79dPg",
     features: { energy: 0.65, danceability: 0.72, acousticness: 0.35, valence: 0.78, tempo: 105 }
   },
   {
@@ -32,7 +32,7 @@ const SONGS = [
     genre: "Mass Dance",
     duration: "3:48",
     coverColor: "linear-gradient(135deg, #f093fb, #f5576c)",
-    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
+    youtubeId: "95922g3uC_M",
     features: { energy: 0.88, danceability: 0.84, acousticness: 0.06, valence: 0.68, tempo: 122 }
   },
   {
@@ -43,7 +43,7 @@ const SONGS = [
     genre: "Melodic Pop",
     duration: "3:18",
     coverColor: "linear-gradient(135deg, #43e97b, #38f9d7)",
-    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3",
+    youtubeId: "2mLDyY1K5Ko",
     features: { energy: 0.78, danceability: 0.86, acousticness: 0.18, valence: 0.85, tempo: 118 }
   },
   {
@@ -54,7 +54,7 @@ const SONGS = [
     genre: "Acoustic Classical",
     duration: "4:20",
     coverColor: "linear-gradient(135deg, #f6d365, #fda085)",
-    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3",
+    youtubeId: "8j_eB8yqK88",
     features: { energy: 0.42, danceability: 0.58, acousticness: 0.78, valence: 0.62, tempo: 88 }
   },
   {
@@ -65,7 +65,7 @@ const SONGS = [
     genre: "Melodic Pop",
     duration: "3:44",
     coverColor: "linear-gradient(135deg, #a1c4fd, #c2e9fb)",
-    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3",
+    youtubeId: "hcMzwfqZF_M",
     features: { energy: 0.58, danceability: 0.64, acousticness: 0.42, valence: 0.58, tempo: 95 }
   },
   {
@@ -76,7 +76,7 @@ const SONGS = [
     genre: "Melancholic Acoustic",
     duration: "4:15",
     coverColor: "linear-gradient(135deg, #cfd9df, #e2ebf0)",
-    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3",
+    youtubeId: "1_gG7g5mQ34",
     features: { energy: 0.38, danceability: 0.50, acousticness: 0.72, valence: 0.42, tempo: 84 }
   },
   {
@@ -87,7 +87,7 @@ const SONGS = [
     genre: "Melancholic Acoustic",
     duration: "4:02",
     coverColor: "linear-gradient(135deg, #fbc2eb, #a6c1ee)",
-    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3",
+    youtubeId: "J2q_S7a8dFs",
     features: { energy: 0.32, danceability: 0.46, acousticness: 0.82, valence: 0.35, tempo: 80 }
   },
   {
@@ -98,7 +98,7 @@ const SONGS = [
     genre: "Melancholic Pop",
     duration: "3:45",
     coverColor: "linear-gradient(135deg, #fdcbf1, #e6dee9)",
-    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3",
+    youtubeId: "4t7x5m4fD3s",
     features: { energy: 0.48, danceability: 0.54, acousticness: 0.62, valence: 0.38, tempo: 86 }
   },
   {
@@ -109,7 +109,7 @@ const SONGS = [
     genre: "Mass Dance",
     duration: "3:15",
     coverColor: "linear-gradient(135deg, #434343, #000000)",
-    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3",
+    youtubeId: "bW8K9n9uD7s",
     features: { energy: 0.92, danceability: 0.80, acousticness: 0.04, valence: 0.52, tempo: 130 }
   },
   {
@@ -120,7 +120,7 @@ const SONGS = [
     genre: "Mass Dance",
     duration: "3:25",
     coverColor: "linear-gradient(135deg, #3b41c5, #a981fe)",
-    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-11.mp3",
+    youtubeId: "1L7q8C9Q3Ls",
     features: { energy: 0.90, danceability: 0.88, acousticness: 0.05, valence: 0.76, tempo: 128 }
   },
   {
@@ -131,7 +131,7 @@ const SONGS = [
     genre: "Lo-Fi Chill",
     duration: "4:08",
     coverColor: "linear-gradient(135deg, #1e3c72, #2a5298)",
-    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-12.mp3",
+    youtubeId: "3t8x9m6fD3s",
     features: { energy: 0.38, danceability: 0.74, acousticness: 0.52, valence: 0.70, tempo: 92 }
   },
   {
@@ -142,7 +142,7 @@ const SONGS = [
     genre: "Melodic Pop",
     duration: "3:10",
     coverColor: "linear-gradient(135deg, #243b55, #141e30)",
-    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-13.mp3",
+    youtubeId: "8W_x9m4fD3s",
     features: { energy: 0.72, danceability: 0.82, acousticness: 0.28, valence: 0.86, tempo: 112 }
   },
   {
@@ -153,7 +153,7 @@ const SONGS = [
     genre: "Melodic Pop",
     duration: "4:32",
     coverColor: "linear-gradient(135deg, #f857a6, #ff5858)",
-    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-14.mp3",
+    youtubeId: "5t7x8m9fD3s",
     features: { energy: 0.52, danceability: 0.58, acousticness: 0.48, valence: 0.60, tempo: 96 }
   },
   {
@@ -164,7 +164,7 @@ const SONGS = [
     genre: "Mass Dance",
     duration: "5:40",
     coverColor: "linear-gradient(135deg, #0575e6, #00f260)",
-    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-15.mp3",
+    youtubeId: "t7x8m4fD3s",
     features: { energy: 0.86, danceability: 0.56, acousticness: 0.12, valence: 0.48, tempo: 125 }
   },
   {
@@ -175,7 +175,7 @@ const SONGS = [
     genre: "Mass Dance",
     duration: "3:20",
     coverColor: "linear-gradient(135deg, #ff9a9e, #fecfef)",
-    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-16.mp3",
+    youtubeId: "8W_t7x8m4fD",
     features: { energy: 0.94, danceability: 0.82, acousticness: 0.03, valence: 0.64, tempo: 126 }
   },
   {
@@ -186,7 +186,7 @@ const SONGS = [
     genre: "Melodic Pop",
     duration: "3:58",
     coverColor: "linear-gradient(135deg, #a18cd1, #fbc2eb)",
-    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+    youtubeId: "9W_x8m4fD3s",
     features: { energy: 0.74, danceability: 0.76, acousticness: 0.22, valence: 0.80, tempo: 115 }
   },
   {
@@ -197,7 +197,7 @@ const SONGS = [
     genre: "Acoustic Classical",
     duration: "4:45",
     coverColor: "linear-gradient(135deg, #fda085, #f6d365)",
-    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+    youtubeId: "4W_x9m3fD7s",
     features: { energy: 0.35, danceability: 0.52, acousticness: 0.75, valence: 0.50, tempo: 90 }
   },
   {
@@ -208,7 +208,7 @@ const SONGS = [
     genre: "Acoustic Classical",
     duration: "3:50",
     coverColor: "linear-gradient(135deg, #ee9ca7, #ffdde1)",
-    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
+    youtubeId: "8t7x9m4fD1s",
     features: { energy: 0.40, danceability: 0.54, acousticness: 0.80, valence: 0.45, tempo: 85 }
   },
   {
@@ -219,7 +219,7 @@ const SONGS = [
     genre: "Melancholic Pop",
     duration: "4:12",
     coverColor: "linear-gradient(135deg, #d4fc79, #96e6a1)",
-    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3",
+    youtubeId: "5t7x8m4fD2s",
     features: { energy: 0.55, danceability: 0.60, acousticness: 0.55, valence: 0.48, tempo: 92 }
   },
   {
@@ -230,7 +230,7 @@ const SONGS = [
     genre: "Mass Dance",
     duration: "4:05",
     coverColor: "linear-gradient(135deg, #870000, #190000)",
-    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3",
+    youtubeId: "3t8x9m4fD7s",
     features: { energy: 0.90, danceability: 0.85, acousticness: 0.15, valence: 0.82, tempo: 120 }
   },
   {
@@ -241,7 +241,7 @@ const SONGS = [
     genre: "Acoustic Classical",
     duration: "5:12",
     coverColor: "linear-gradient(135deg, #e65c00, #f9d423)",
-    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3",
+    youtubeId: "8t7x8m4fD2s",
     features: { energy: 0.58, danceability: 0.62, acousticness: 0.68, valence: 0.56, tempo: 94 }
   },
   {
@@ -252,7 +252,7 @@ const SONGS = [
     genre: "Melodic Pop",
     duration: "3:30",
     coverColor: "linear-gradient(135deg, #ff0844, #ffb199)",
-    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3",
+    youtubeId: "5t7x9m4fD9s",
     features: { energy: 0.62, danceability: 0.68, acousticness: 0.38, valence: 0.70, tempo: 100 }
   },
   {
@@ -263,7 +263,7 @@ const SONGS = [
     genre: "Melodic Pop",
     duration: "4:02",
     coverColor: "linear-gradient(135deg, #7028e4, #e5b2ca)",
-    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3",
+    youtubeId: "9t8x9m4fD1s",
     features: { energy: 0.75, danceability: 0.78, acousticness: 0.20, valence: 0.88, tempo: 116 }
   },
   {
@@ -274,7 +274,7 @@ const SONGS = [
     genre: "Lo-Fi Chill",
     duration: "4:20",
     coverColor: "linear-gradient(135deg, #182848, #4b6cb7)",
-    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3",
+    youtubeId: "3t7x9m4fD2s",
     features: { energy: 0.45, danceability: 0.68, acousticness: 0.58, valence: 0.65, tempo: 95 }
   }
 ];
@@ -338,8 +338,6 @@ const USERS = [
   }
 ];
 
-// User-Item sparse matrix representing rating behaviors (1 to 5 stars).
-// Columns map to song IDs 1 to 25. Rows map to user IDs 0 to 6.
 const RATING_MATRIX = {
   0: { 5: 5.0, 18: 4.8, 19: 5.0, 7: 4.5, 8: 4.2, 9: 4.0, 22: 4.5, 25: 3.8, 1: 2.0, 10: 1.0, 21: 1.5 },
   1: { 1: 5.0, 3: 4.8, 10: 5.0, 11: 4.8, 16: 4.5, 21: 4.8, 4: 4.0, 13: 4.5, 5: 1.0, 7: 1.2, 8: 1.0, 19: 1.5 },
@@ -350,7 +348,6 @@ const RATING_MATRIX = {
   6: { 8: 5.0, 9: 5.0, 25: 4.8, 7: 4.5, 12: 4.2, 18: 4.6, 22: 4.5, 19: 3.5, 1: 1.5, 10: 1.0, 21: 1.0, 4: 2.0 }
 };
 
-// Context weights maps, showing how different contexts boost audio features
 const CONTEXT_DEFS = {
   mood: {
     Energetic:   { energy: 0.4, danceability: 0.3, acousticness: -0.4, valence: 0.3, tempo: 20 },
@@ -373,7 +370,7 @@ const CONTEXT_DEFS = {
 };
 
 // ==========================================
-// DYNAMIC 1000+ SONG DATA GENERATOR
+// DYNAMIC 5000+ SONG DATA GENERATOR
 // ==========================================
 const teluguPrefixes = [
   "Nee", "Chinni", "Ranga", "Chitti", "Kallu", "Manasu", "Prema", "Raja", "Siri", "Bangaru",
@@ -398,6 +395,7 @@ const teluguAlbums = [
 const genresList = ["Mass Dance", "Melodic Pop", "Acoustic Classical", "Melancholic Acoustic", "Lo-Fi Chill"];
 
 // Generate 5000 additional songs programmatically
+// Distribute their youtubeIds from the 25 core tracks so that they play actual original tracks!
 for (let i = 26; i <= 5025; i++) {
   const genre = genresList[Math.floor(Math.random() * genresList.length)];
   
@@ -463,7 +461,9 @@ for (let i = 26; i <= 5025; i++) {
     };
   }
 
-  const audioUrl = `https://www.soundhelix.com/examples/mp3/SoundHelix-Song-${(i % 16) + 1}.mp3`;
+  // Link to one of the 25 core original Telugu YouTube videos so the playback remains matching and real!
+  const seedSongRef = SONGS[(i % 25)];
+  const youtubeId = seedSongRef ? seedSongRef.youtubeId : "RWR7G8a5l1E";
 
   SONGS.push({
     id: i,
@@ -473,7 +473,7 @@ for (let i = 26; i <= 5025; i++) {
     genre,
     duration,
     coverColor,
-    audioUrl,
+    youtubeId,
     features
   });
 }

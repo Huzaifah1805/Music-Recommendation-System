@@ -189,13 +189,90 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 5. Real Audio Player & Web Audio API Telugu/Carnatic Synthesizer
-  let audioEl = new Audio();
+  // 5. YouTube Player API & Web Audio API Telugu/Carnatic Synthesizer Accompaniment
+  let ytPlayer = null;
+  let ytReady = false;
   let audioCtx = null;
   let synthGainNode = null;
   let synthInterval = null;
   let currentOscillators = [];
   let currentStep = 0;
+  let progressInterval = null;
+
+  // Load YouTube IFrame Player API script asynchronously
+  const tag = document.createElement('script');
+  tag.src = "https://www.youtube.com/iframe_api";
+  const firstScriptTag = document.getElementsByTagName('script')[0];
+  firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+  // Global callback required by YouTube IFrame API
+  window.onYouTubeIframeAPIReady = function() {
+    ytPlayer = new YT.Player('yt-player-placeholder', {
+      height: '100%',
+      width: '100%',
+      videoId: 'RWR7G8a5l1E', // default seed
+      playerVars: {
+        'playsinline': 1,
+        'controls': 0,      // Hide native controls
+        'disablekb': 1,      // Disable keyboard shortcuts
+        'rel': 0,            // Don't show related videos from other channels
+        'modestbranding': 1, // Minimize YouTube logo
+        'autoplay': 0
+      },
+      events: {
+        'onReady': onPlayerReady,
+        'onStateChange': onPlayerStateChange
+      }
+    });
+  };
+
+  function onPlayerReady(event) {
+    ytReady = true;
+    if (ytPlayer && typeof ytPlayer.setVolume === 'function') {
+      ytPlayer.setVolume(state.volume * 100);
+    }
+  }
+
+  function onPlayerStateChange(event) {
+    // Sync UI play state with YouTube player state
+    // event.data: 1 = playing, 2 = paused, 0 = ended
+    if (event.data === 1) {
+      state.isPlaying = true;
+      playPauseIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+      visualizerBars.classList.add('animating');
+      document.getElementById('youtube-player-container').style.opacity = '1';
+      startProgressPolling();
+      startSynthSequencer();
+    } else {
+      state.isPlaying = false;
+      playPauseIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
+      visualizerBars.classList.remove('animating');
+      document.getElementById('youtube-player-container').style.opacity = '0';
+      stopProgressPolling();
+      stopSynthSequencer();
+
+      if (event.data === 0) { // ENDED
+        playNextSong();
+      }
+    }
+  }
+
+  function startProgressPolling() {
+    stopProgressPolling();
+    progressInterval = setInterval(() => {
+      if (ytPlayer && ytReady && typeof ytPlayer.getCurrentTime === 'function') {
+        state.playbackTime = Math.floor(ytPlayer.getCurrentTime());
+        updatePlaybackProgressUI();
+      }
+    }, 500);
+  }
+
+  function stopProgressPolling() {
+    if (progressInterval) {
+      clearInterval(progressInterval);
+      progressInterval = null;
+    }
+  }
 
   // Carnatic Mohana Raga scale (equivalent to Major Pentatonic scale: C, D, E, G, A)
   // Traditional Telugu melodies frequently use this scale for an uplifting acoustic/classical feel.
@@ -211,38 +288,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (audioCtx.state === 'suspended') {
       audioCtx.resume();
-    }
-  }
-
-  // Audio element events setup
-  audioEl.addEventListener('timeupdate', () => {
-    if (state.isPlaying && !audioEl.paused) {
-      state.playbackTime = Math.floor(audioEl.currentTime);
-      updatePlaybackProgressUI();
-    }
-  });
-
-  audioEl.addEventListener('ended', () => {
-    playNextSong();
-  });
-
-  // Safe audio loading helper
-  function loadAndPlayAudio() {
-    if (!state.playingSong) return;
-    
-    // Set volume
-    audioEl.volume = state.volume;
-    
-    // Load track
-    audioEl.src = state.playingSong.audioUrl;
-    audioEl.crossOrigin = "anonymous";
-    audioEl.load();
-
-    if (state.isPlaying) {
-      audioEl.play().catch(err => {
-        console.warn("HTML5 audio playback blocked or failed, falling back to Web Audio Synth Accompaniment:", err);
-      });
-      startSynthSequencer();
     }
   }
 
@@ -282,9 +327,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     resetPlaybackProgress();
 
-    // If already playing, load and play immediately
-    if (state.isPlaying) {
-      loadAndPlayAudio();
+    // Cue or play track in YouTube
+    if (ytPlayer && ytReady && typeof ytPlayer.cueVideoById === 'function') {
+      if (state.isPlaying) {
+        ytPlayer.loadVideoById(song.youtubeId);
+      } else {
+        ytPlayer.cueVideoById(song.youtubeId);
+      }
     }
     
     drawActiveTabVisuals();
@@ -292,10 +341,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function resetPlaybackProgress() {
     state.playbackTime = 0;
-    audioEl.currentTime = 0;
     progressBarFill.style.width = '0%';
     currentTimeLabel.textContent = '0:00';
     stopSynthSequencer();
+    if (ytPlayer && ytReady && typeof ytPlayer.seekTo === 'function') {
+      ytPlayer.seekTo(0, true);
+    }
   }
 
   function togglePlayback() {
@@ -305,25 +356,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (state.isPlaying) {
       // Pause
-      state.isPlaying = false;
-      playPauseIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
-      visualizerBars.classList.remove('animating');
-      audioEl.pause();
-      stopSynthSequencer();
+      if (ytPlayer && ytReady && typeof ytPlayer.pauseVideo === 'function') {
+        ytPlayer.pauseVideo();
+      }
     } else {
       // Play
-      state.isPlaying = true;
-      playPauseIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
-      visualizerBars.classList.add('animating');
-      
-      audioEl.volume = state.volume;
-      audioEl.src = state.playingSong.audioUrl;
-      audioEl.currentTime = state.playbackTime;
-      audioEl.play().catch(err => {
-        console.warn("HTML5 audio playback blocked or failed, falling back to Web Audio Synth Accompaniment:", err);
-      });
-
-      startSynthSequencer();
+      if (ytPlayer && ytReady && typeof ytPlayer.playVideo === 'function') {
+        ytPlayer.playVideo();
+      }
     }
   }
 
@@ -342,9 +382,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (nextIndex >= currentRecs.length) nextIndex = 0; // loop
     
     selectSong(currentRecs[nextIndex].song.id);
-    if (state.isPlaying) {
-      loadAndPlayAudio();
-    }
   }
 
   function playPrevSong() {
@@ -353,9 +390,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (prevIndex < 0) prevIndex = currentRecs.length - 1;
     
     selectSong(currentRecs[prevIndex].song.id);
-    if (state.isPlaying) {
-      loadAndPlayAudio();
-    }
   }
 
   // ==========================================
@@ -596,8 +630,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     volumeFill.style.width = `${pct * 100}%`;
     state.volume = pct;
-    if (audioEl) {
-      audioEl.volume = pct;
+    if (ytPlayer && ytReady && typeof ytPlayer.setVolume === 'function') {
+      ytPlayer.setVolume(pct * 100);
     }
     if (synthGainNode && audioCtx) {
       synthGainNode.gain.setValueAtTime(pct * 0.15, audioCtx.currentTime);
@@ -610,8 +644,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const rect = progressContainer.getBoundingClientRect();
     const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     state.playbackTime = Math.floor(pct * state.playbackDuration);
-    if (audioEl) {
-      audioEl.currentTime = state.playbackTime;
+    if (ytPlayer && ytReady && typeof ytPlayer.seekTo === 'function') {
+      ytPlayer.seekTo(state.playbackTime, true);
     }
     updatePlaybackProgressUI();
   });

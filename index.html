@@ -178,7 +178,10 @@
               <!-- Player Card -->
               <div class="card glass player-details-card">
                 <div class="album-art-large" id="current-album-art">
-                  <div class="equalizer" id="visualizer-bars">
+                  <div id="youtube-player-container" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.3s; z-index: 1;">
+                    <div id="yt-player-placeholder"></div>
+                  </div>
+                  <div class="equalizer" id="visualizer-bars" style="z-index: 2;">
                     <span class="bar"></span>
                     <span class="bar"></span>
                     <span class="bar"></span>
