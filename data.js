@@ -1,336 +1,353 @@
 // Harmonix ML Music Recommendation Engine - Dataset
-// Contains: Track database, user profiles, and the sparse rating matrix (User-Item Interactions)
+// Updated with popular Telugu Songs and audio urls (royalty-free Indian tracks/flute loops as audio backings)
 
 const SONGS = [
   {
     id: 1,
-    title: "Midnight City Lights",
-    artist: "Neon Horizon",
-    album: "Retro Future",
-    genre: "Synthwave",
-    duration: "3:42",
-    coverColor: "linear-gradient(135deg, #ff007f, #7f00ff)",
-    features: { energy: 0.85, danceability: 0.78, acousticness: 0.05, valence: 0.72, tempo: 120 }
+    title: "Naatu Naatu",
+    artist: "Rahul Sipligunj & Kaala Bhairava",
+    album: "RRR",
+    genre: "Mass Dance",
+    duration: "3:35",
+    coverColor: "linear-gradient(135deg, #ff5e00, #ff0055)",
+    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3", // Backing audio track
+    features: { energy: 0.95, danceability: 0.92, acousticness: 0.08, valence: 0.88, tempo: 130 }
   },
   {
     id: 2,
-    title: "Neon Rain",
-    artist: "Synthwave Arcane",
-    album: "Grid Runners",
-    genre: "Synthwave",
-    duration: "4:05",
+    title: "Samajavaragamana",
+    artist: "Sid Sriram",
+    album: "Ala Vaikunthapurramuloo",
+    genre: "Melodic Pop",
+    duration: "3:40",
     coverColor: "linear-gradient(135deg, #00f2fe, #4facfe)",
-    features: { energy: 0.75, danceability: 0.68, acousticness: 0.12, valence: 0.58, tempo: 115 }
+    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+    features: { energy: 0.65, danceability: 0.72, acousticness: 0.35, valence: 0.78, tempo: 105 }
   },
   {
     id: 3,
-    title: "Cyber Highway",
-    artist: "Neon Horizon",
-    album: "Retro Future",
-    genre: "Synthwave",
-    duration: "3:18",
+    title: "Oo Antava Oo Oo Antava",
+    artist: "Indravathi Chauhan",
+    album: "Pushpa: The Rise",
+    genre: "Mass Dance",
+    duration: "3:48",
     coverColor: "linear-gradient(135deg, #f093fb, #f5576c)",
-    features: { energy: 0.90, danceability: 0.82, acousticness: 0.02, valence: 0.80, tempo: 128 }
+    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
+    features: { energy: 0.88, danceability: 0.84, acousticness: 0.06, valence: 0.68, tempo: 122 }
   },
   {
     id: 4,
-    title: "Starlight Drive",
-    artist: "Stellar Wind",
-    album: "Solar Flare",
-    genre: "Synthwave",
-    duration: "4:30",
+    title: "Butta Bomma",
+    artist: "Armaan Malik",
+    album: "Ala Vaikunthapurramuloo",
+    genre: "Melodic Pop",
+    duration: "3:18",
     coverColor: "linear-gradient(135deg, #43e97b, #38f9d7)",
-    features: { energy: 0.65, danceability: 0.70, acousticness: 0.18, valence: 0.64, tempo: 110 }
+    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3",
+    features: { energy: 0.78, danceability: 0.86, acousticness: 0.18, valence: 0.85, tempo: 118 }
   },
   {
     id: 5,
-    title: "Echoes of Autumn",
-    artist: "Acoustic Whispers",
-    album: "Fading Leaves",
-    genre: "Indie Acoustic",
-    duration: "3:12",
+    title: "Inkem Inkem Inkem Kaavaale",
+    artist: "Sid Sriram",
+    album: "Geetha Govindam",
+    genre: "Acoustic Classical",
+    duration: "4:20",
     coverColor: "linear-gradient(135deg, #f6d365, #fda085)",
-    features: { energy: 0.25, danceability: 0.45, acousticness: 0.85, valence: 0.35, tempo: 85 }
+    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3",
+    features: { energy: 0.42, danceability: 0.58, acousticness: 0.78, valence: 0.62, tempo: 88 }
   },
   {
     id: 6,
-    title: "Rustic Cabin",
-    artist: "Folk & Feather",
-    album: "Woodland Tales",
-    genre: "Indie Acoustic",
-    duration: "3:34",
+    title: "Srivalli",
+    artist: "Sid Sriram",
+    album: "Pushpa: The Rise",
+    genre: "Melodic Pop",
+    duration: "3:44",
     coverColor: "linear-gradient(135deg, #a1c4fd, #c2e9fb)",
-    features: { energy: 0.30, danceability: 0.50, acousticness: 0.78, valence: 0.48, tempo: 92 }
+    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3",
+    features: { energy: 0.58, danceability: 0.64, acousticness: 0.42, valence: 0.58, tempo: 95 }
   },
   {
     id: 7,
-    title: "Coffee Shop Rain",
-    artist: "Lofi Beats Collective",
-    album: "Warm Brews",
-    genre: "Lo-Fi",
-    duration: "2:45",
+    title: "O Rendu Prema Meghalila",
+    artist: "Sreerama Chandra",
+    album: "Baby",
+    genre: "Melancholic Acoustic",
+    duration: "4:15",
     coverColor: "linear-gradient(135deg, #cfd9df, #e2ebf0)",
-    features: { energy: 0.18, danceability: 0.55, acousticness: 0.88, valence: 0.42, tempo: 75 }
+    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3",
+    features: { energy: 0.38, danceability: 0.50, acousticness: 0.72, valence: 0.42, tempo: 84 }
   },
   {
     id: 8,
-    title: "Midnight Chillout",
-    artist: "Lofi Beats Collective",
-    album: "Sleepy City",
-    genre: "Lo-Fi",
-    duration: "2:50",
+    title: "Priyathama Priyathama",
+    artist: "Chinmayi Sripada",
+    album: "Majili",
+    genre: "Melancholic Acoustic",
+    duration: "4:02",
     coverColor: "linear-gradient(135deg, #fbc2eb, #a6c1ee)",
-    features: { energy: 0.22, danceability: 0.60, acousticness: 0.80, valence: 0.50, tempo: 80 }
+    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3",
+    features: { energy: 0.32, danceability: 0.46, acousticness: 0.82, valence: 0.35, tempo: 80 }
   },
   {
     id: 9,
-    title: "Cozy Fireside",
-    artist: "Lofi Dreamer",
-    album: "Blanket Season",
-    genre: "Lo-Fi",
-    duration: "2:30",
+    title: "Adiga Adiga",
+    artist: "Sid Sriram",
+    album: "Ninnu Kori",
+    genre: "Melancholic Pop",
+    duration: "3:45",
     coverColor: "linear-gradient(135deg, #fdcbf1, #e6dee9)",
-    features: { energy: 0.15, danceability: 0.48, acousticness: 0.92, valence: 0.38, tempo: 72 }
+    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3",
+    features: { energy: 0.48, danceability: 0.54, acousticness: 0.62, valence: 0.38, tempo: 86 }
   },
   {
     id: 10,
-    title: "Berlin Underground",
-    artist: "Sub-Zero",
-    album: "Concrete Beats",
-    genre: "Techno",
-    duration: "6:15",
+    title: "Fear Song",
+    artist: "Anirudh Ravichander",
+    album: "Devara: Part 1",
+    genre: "Mass Dance",
+    duration: "3:15",
     coverColor: "linear-gradient(135deg, #434343, #000000)",
-    features: { energy: 0.95, danceability: 0.88, acousticness: 0.01, valence: 0.28, tempo: 132 }
+    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3",
+    features: { energy: 0.92, danceability: 0.80, acousticness: 0.04, valence: 0.52, tempo: 130 }
   },
   {
     id: 11,
-    title: "Acid Pulse",
-    artist: "Vortex Loop",
-    album: "Analog Modulars",
-    genre: "Techno",
-    duration: "5:45",
+    title: "Nee Chuttu Chuttu",
+    artist: "Sid Sriram & Sanjana Kalmanje",
+    album: "Skanda",
+    genre: "Mass Dance",
+    duration: "3:25",
     coverColor: "linear-gradient(135deg, #3b41c5, #a981fe)",
-    features: { energy: 0.92, danceability: 0.84, acousticness: 0.03, valence: 0.35, tempo: 130 }
+    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-11.mp3",
+    features: { energy: 0.90, danceability: 0.88, acousticness: 0.05, valence: 0.76, tempo: 128 }
   },
   {
     id: 12,
-    title: "Dark Matter",
-    artist: "Sub-Zero",
-    album: "Concrete Beats",
-    genre: "Techno",
-    duration: "6:30",
+    title: "Hoyna Hoyna",
+    artist: "Inno Genga",
+    album: "Nani's Gang Leader",
+    genre: "Lo-Fi Chill",
+    duration: "4:08",
     coverColor: "linear-gradient(135deg, #1e3c72, #2a5298)",
-    features: { energy: 0.88, danceability: 0.80, acousticness: 0.04, valence: 0.22, tempo: 128 }
+    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-12.mp3",
+    features: { energy: 0.38, danceability: 0.74, acousticness: 0.52, valence: 0.70, tempo: 92 }
   },
   {
     id: 13,
-    title: "Smooth Flight",
-    artist: "The Jazz Quintet",
-    album: "Blue Note Sessions",
-    genre: "Jazz",
-    duration: "5:12",
+    title: "Chitti Naa Bulbul Chitti",
+    artist: "Ram Miriyala",
+    album: "Jathi Ratnalu",
+    genre: "Melodic Pop",
+    duration: "3:10",
     coverColor: "linear-gradient(135deg, #243b55, #141e30)",
-    features: { energy: 0.35, danceability: 0.62, acousticness: 0.68, valence: 0.65, tempo: 96 }
+    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-13.mp3",
+    features: { energy: 0.72, danceability: 0.82, acousticness: 0.28, valence: 0.86, tempo: 112 }
   },
   {
     id: 14,
-    title: "Manhattan Sunset",
-    artist: "Miles Away Duo",
-    album: "Rooftop Jams",
-    genre: "Jazz",
-    duration: "4:40",
+    title: "Evare",
+    artist: "Vijay Yesudas",
+    album: "Premam (Telugu)",
+    genre: "Melodic Pop",
+    duration: "4:32",
     coverColor: "linear-gradient(135deg, #f857a6, #ff5858)",
-    features: { energy: 0.28, danceability: 0.58, acousticness: 0.72, valence: 0.55, tempo: 88 }
+    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-14.mp3",
+    features: { energy: 0.52, danceability: 0.58, acousticness: 0.48, valence: 0.60, tempo: 96 }
   },
   {
     id: 15,
-    title: "Blue Velvet",
-    artist: "The Jazz Quintet",
-    album: "Blue Note Sessions",
-    genre: "Jazz",
-    duration: "5:50",
+    title: "Dosti",
+    artist: "Hemachandra",
+    album: "RRR",
+    genre: "Mass Dance",
+    duration: "5:40",
     coverColor: "linear-gradient(135deg, #0575e6, #00f260)",
-    features: { energy: 0.26, danceability: 0.55, acousticness: 0.75, valence: 0.49, tempo: 84 }
+    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-15.mp3",
+    features: { energy: 0.86, danceability: 0.56, acousticness: 0.12, valence: 0.48, tempo: 125 }
   },
   {
     id: 16,
-    title: "Summer Anthem",
-    artist: "Nova Pop",
-    album: "Solar Radio",
-    genre: "Pop",
-    duration: "3:05",
+    title: "Hukum (Telugu Version)",
+    artist: "Anirudh Ravichander",
+    album: "Jailer",
+    genre: "Mass Dance",
+    duration: "3:20",
     coverColor: "linear-gradient(135deg, #ff9a9e, #fecfef)",
-    features: { energy: 0.82, danceability: 0.85, acousticness: 0.08, valence: 0.85, tempo: 118 }
+    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-16.mp3",
+    features: { energy: 0.94, danceability: 0.82, acousticness: 0.03, valence: 0.64, tempo: 126 }
   },
   {
     id: 17,
-    title: "Heartbreak Radio",
-    artist: "Nova Pop",
-    album: "Neon Tears",
-    genre: "Pop",
-    duration: "3:20",
+    title: "Chusa Chuthaane",
+    artist: "Anurag Kulkarni",
+    album: "Bheeshma",
+    genre: "Melodic Pop",
+    duration: "3:58",
     coverColor: "linear-gradient(135deg, #a18cd1, #fbc2eb)",
-    features: { energy: 0.70, danceability: 0.75, acousticness: 0.15, valence: 0.45, tempo: 112 }
+    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+    features: { energy: 0.74, danceability: 0.76, acousticness: 0.22, valence: 0.80, tempo: 115 }
   },
   {
     id: 18,
-    title: "Disco Glow",
-    artist: "Chic Groove",
-    album: "Studio 54 Reborn",
-    genre: "Pop",
-    duration: "3:35",
+    title: "Nuvve Nuvve",
+    artist: "K.S. Chithra",
+    album: "Nuvve Nuvve",
+    genre: "Acoustic Classical",
+    duration: "4:45",
     coverColor: "linear-gradient(135deg, #fda085, #f6d365)",
-    features: { energy: 0.78, danceability: 0.90, acousticness: 0.06, valence: 0.92, tempo: 122 }
+    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+    features: { energy: 0.35, danceability: 0.52, acousticness: 0.75, valence: 0.50, tempo: 90 }
   },
   {
     id: 19,
-    title: "Electric Youth",
-    artist: "Beat Syndicate",
-    album: "Velocity",
-    genre: "Pop",
-    duration: "2:58",
+    title: "Kallavaa",
+    artist: "Sid Sriram",
+    album: "Sita Ramam",
+    genre: "Acoustic Classical",
+    duration: "3:50",
     coverColor: "linear-gradient(135deg, #ee9ca7, #ffdde1)",
-    features: { energy: 0.84, danceability: 0.81, acousticness: 0.10, valence: 0.78, tempo: 124 }
+    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
+    features: { energy: 0.40, danceability: 0.54, acousticness: 0.80, valence: 0.45, tempo: 85 }
   },
   {
     id: 20,
-    title: "Echoes of Silence",
-    artist: "Acoustic Whispers",
-    album: "Fading Leaves",
-    genre: "Indie Acoustic",
-    duration: "3:50",
+    title: "Mellaga Karagani",
+    artist: "Narendra & Lipika",
+    album: "Varsham",
+    genre: "Melancholic Pop",
+    duration: "4:12",
     coverColor: "linear-gradient(135deg, #d4fc79, #96e6a1)",
-    features: { energy: 0.20, danceability: 0.40, acousticness: 0.90, valence: 0.30, tempo: 80 }
+    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3",
+    features: { energy: 0.55, danceability: 0.60, acousticness: 0.55, valence: 0.48, tempo: 92 }
   },
   {
     id: 21,
-    title: "Heavy Grit",
-    artist: "The Thunderheads",
-    album: "Revolt",
-    genre: "Rock",
-    duration: "4:10",
+    title: "Ranga Ranga Rangasthalanana",
+    artist: "Rahul Sipligunj",
+    album: "Rangasthalam",
+    genre: "Mass Dance",
+    duration: "4:05",
     coverColor: "linear-gradient(135deg, #870000, #190000)",
-    features: { energy: 0.88, danceability: 0.52, acousticness: 0.02, valence: 0.50, tempo: 140 }
+    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3",
+    features: { energy: 0.90, danceability: 0.85, acousticness: 0.15, valence: 0.82, tempo: 120 }
   },
   {
     id: 22,
-    title: "Desert Mirage",
-    artist: "Dust & Bones",
-    album: "Dry Lands",
-    genre: "Rock",
-    duration: "3:55",
+    title: "Nee Kannu Neeli Samudram",
+    artist: "Javed Ali",
+    album: "Uppena",
+    genre: "Acoustic Classical",
+    duration: "5:12",
     coverColor: "linear-gradient(135deg, #e65c00, #f9d423)",
-    features: { energy: 0.76, danceability: 0.58, acousticness: 0.10, valence: 0.55, tempo: 125 }
+    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3",
+    features: { energy: 0.58, danceability: 0.62, acousticness: 0.68, valence: 0.56, tempo: 94 }
   },
   {
     id: 23,
-    title: "Electric Highway",
-    artist: "The Thunderheads",
-    album: "Revolt",
-    genre: "Rock",
+    title: "Dharala",
+    artist: "Sid Sriram",
+    album: "Thimmarusu",
+    genre: "Melodic Pop",
     duration: "3:30",
     coverColor: "linear-gradient(135deg, #ff0844, #ffb199)",
-    features: { energy: 0.92, danceability: 0.55, acousticness: 0.01, valence: 0.62, tempo: 145 }
+    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3",
+    features: { energy: 0.62, danceability: 0.68, acousticness: 0.38, valence: 0.70, tempo: 100 }
   },
   {
     id: 24,
-    title: "Silent Valley",
-    artist: "Folk & Feather",
-    album: "Woodland Tales",
-    genre: "Indie Acoustic",
+    title: "Gundellonaa",
+    artist: "Anirudh Ravichander",
+    album: "Ori Devuda",
+    genre: "Melodic Pop",
     duration: "4:02",
     coverColor: "linear-gradient(135deg, #7028e4, #e5b2ca)",
-    features: { energy: 0.28, danceability: 0.42, acousticness: 0.80, valence: 0.40, tempo: 88 }
+    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3",
+    features: { energy: 0.75, danceability: 0.78, acousticness: 0.20, valence: 0.88, tempo: 116 }
   },
   {
     id: 25,
-    title: "Deep Space Ambient",
-    artist: "Vortex Loop",
-    album: "Infinite Voids",
-    genre: "Techno",
-    duration: "7:00",
+    title: "Oye Oye",
+    artist: "Siddharth",
+    album: "Oye!",
+    genre: "Lo-Fi Chill",
+    duration: "4:20",
     coverColor: "linear-gradient(135deg, #182848, #4b6cb7)",
-    features: { energy: 0.45, danceability: 0.50, acousticness: 0.35, valence: 0.20, tempo: 110 }
+    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3",
+    features: { energy: 0.45, danceability: 0.68, acousticness: 0.58, valence: 0.65, tempo: 95 }
   }
 ];
 
 const USERS = [
   {
     id: 0,
-    name: "Sarah (Indie & Lofi)",
+    name: "Sarah (Melodic & Classical)",
     age: 24,
-    description: "Loves relaxing with acoustic melodies, study beats, and soft jazz.",
-    history: [5, 7, 14], // Seed listened history
-    preferredGenres: ["Indie Acoustic", "Lo-Fi", "Jazz"],
+    description: "Loves relaxing with acoustic melodies, classical strings, and soft vocals.",
+    history: [5, 18, 19],
+    preferredGenres: ["Acoustic Classical", "Melancholic Acoustic"],
   },
   {
     id: 1,
-    name: "Alex (Techno & Workout)",
+    name: "Alex (Mass Dance Beats)",
     age: 28,
-    description: "Wants high-tempo, heavy-energy tracks for gym and underground dance sessions.",
-    history: [10, 11, 23],
-    preferredGenres: ["Techno", "Rock", "Synthwave"],
+    description: "Wants high-tempo, heavy-energy tracks for workout and energetic dance sessions.",
+    history: [1, 3, 10, 11],
+    preferredGenres: ["Mass Dance", "Melodic Pop"],
   },
   {
     id: 2,
-    name: "Mia (Synthwave & Pop)",
+    name: "Mia (Melodic Pop)",
     age: 22,
-    description: "Vibes to 80s futuristic synths, dance beats, and retro pop grooves.",
-    history: [1, 3, 16],
-    preferredGenres: ["Synthwave", "Pop"],
+    description: "Vibes to modern pop tracks, catchy chorus hooks, and cheerful beats.",
+    history: [2, 4, 13, 24],
+    preferredGenres: ["Melodic Pop", "Lo-Fi Chill"],
   },
   {
     id: 3,
-    name: "John (Eclectic / Rock)",
+    name: "John (Heavy Beats / Mass)",
     age: 35,
-    description: "Classic rock fan but enjoys deep techno beats and electronic tracks.",
-    history: [21, 22, 10],
-    preferredGenres: ["Rock", "Techno"],
+    description: "Enjoys powerful soundtracks, massive orchestral scores, and high energy.",
+    history: [15, 16, 21],
+    preferredGenres: ["Mass Dance"],
   },
   {
     id: 4,
-    name: "Chloe (Jazz Chill)",
+    name: "Chloe (Classic Instrumental)",
     age: 41,
-    description: "Enjoys smooth saxophones, warm acoustics, and coffee shop backdrops.",
-    history: [13, 14, 15, 6],
-    preferredGenres: ["Jazz", "Indie Acoustic"],
+    description: "Enjoys acoustic flutes, violins, and relaxing classical arrangements.",
+    history: [5, 18, 22],
+    preferredGenres: ["Acoustic Classical", "Lo-Fi Chill"],
   },
   {
     id: 5,
     name: "Marcus (Club DJ)",
     age: 26,
-    description: "Constantly looking for danceable pop, synth hooks, and underground techno.",
-    history: [18, 19, 11],
-    preferredGenres: ["Pop", "Techno", "Synthwave"],
+    description: "Constantly looking for danceable pop, heavy mass hooks, and modern remixes.",
+    history: [3, 10, 11, 21],
+    preferredGenres: ["Mass Dance", "Melodic Pop"],
   },
   {
     id: 6,
-    name: "Lily (Dream Lofi)",
+    name: "Lily (Dream Chill)",
     age: 19,
-    description: "Usually listens on headphones while coding or sketching. Prefers soft, low-energy vibes.",
-    history: [8, 9, 20],
-    preferredGenres: ["Lo-Fi", "Indie Acoustic"],
+    description: "Usually listens on headphones while coding or sketching. Prefers soft, low-energy Telugu melodies.",
+    history: [8, 9, 25],
+    preferredGenres: ["Lo-Fi Chill", "Melancholic Acoustic"],
   }
 ];
 
 // User-Item sparse matrix representing rating behaviors (1 to 5 stars).
 // Columns map to song IDs 1 to 25. Rows map to user IDs 0 to 6.
-// null represents missing data (unrated) that the recommendation engine needs to predict.
 const RATING_MATRIX = {
-  // User 0: Sarah (Indie & Lofi)
-  0: { 5: 5.0, 6: 4.5, 7: 5.0, 8: 4.8, 9: 4.5, 13: 4.0, 14: 4.2, 15: 3.8, 20: 4.5, 24: 4.0, 1: 2.0, 10: 1.0, 21: 1.5 },
-  // User 1: Alex (Techno & Workout)
-  1: { 10: 5.0, 11: 4.8, 12: 5.0, 21: 4.5, 22: 4.0, 23: 4.8, 1: 4.0, 3: 4.5, 5: 1.0, 7: 1.2, 8: 1.0, 14: 1.5, 15: 2.0 },
-  // User 2: Mia (Synthwave & Pop)
-  2: { 1: 5.0, 2: 4.2, 3: 5.0, 4: 4.5, 16: 4.8, 17: 4.0, 18: 4.6, 19: 4.5, 7: 3.0, 10: 3.5, 21: 2.0, 5: 2.5 },
-  // User 3: John (Rock & Techno)
-  3: { 21: 5.0, 22: 4.8, 23: 4.5, 10: 4.5, 11: 4.2, 12: 4.0, 1: 3.5, 3: 3.8, 16: 2.0, 7: 1.5, 13: 2.5 },
-  // User 4: Chloe (Jazz Chill)
-  4: { 13: 5.0, 14: 4.8, 15: 5.0, 5: 4.2, 6: 4.0, 7: 3.8, 8: 3.5, 20: 4.0, 10: 1.2, 11: 1.0, 23: 1.5 },
-  // User 5: Marcus (Club DJ)
-  5: { 18: 5.0, 19: 4.8, 16: 4.5, 1: 4.2, 3: 4.0, 10: 4.6, 11: 4.5, 12: 4.0, 5: 1.5, 8: 2.0, 14: 2.0 },
-  // User 6: Lily (Dream Lofi)
-  6: { 7: 5.0, 8: 5.0, 9: 4.8, 5: 4.5, 6: 4.2, 20: 4.6, 24: 4.5, 13: 3.5, 1: 1.5, 10: 1.0, 21: 1.0, 16: 2.0 }
+  0: { 5: 5.0, 18: 4.8, 19: 5.0, 7: 4.5, 8: 4.2, 9: 4.0, 22: 4.5, 25: 3.8, 1: 2.0, 10: 1.0, 21: 1.5 },
+  1: { 1: 5.0, 3: 4.8, 10: 5.0, 11: 4.8, 16: 4.5, 21: 4.8, 4: 4.0, 13: 4.5, 5: 1.0, 7: 1.2, 8: 1.0, 19: 1.5 },
+  2: { 2: 5.0, 4: 4.8, 13: 5.0, 24: 4.5, 14: 4.8, 17: 4.6, 6: 4.2, 12: 4.5, 7: 3.0, 10: 3.5, 21: 2.0, 5: 2.5 },
+  3: { 15: 5.0, 16: 4.8, 21: 4.5, 1: 4.5, 3: 4.2, 10: 4.0, 11: 3.8, 4: 3.5, 17: 2.0, 7: 1.5, 18: 2.5 },
+  4: { 5: 5.0, 18: 4.8, 22: 5.0, 19: 4.2, 7: 4.0, 8: 3.8, 25: 3.5, 12: 4.0, 10: 1.2, 11: 1.0, 21: 1.5 },
+  5: { 3: 5.0, 10: 4.8, 11: 4.5, 21: 4.6, 1: 4.2, 16: 4.0, 4: 4.6, 13: 4.5, 5: 1.5, 8: 2.0, 19: 2.0 },
+  6: { 8: 5.0, 9: 5.0, 25: 4.8, 7: 4.5, 12: 4.2, 18: 4.6, 22: 4.5, 19: 3.5, 1: 1.5, 10: 1.0, 21: 1.0, 4: 2.0 }
 };
 
 // Context weights maps, showing how different contexts boost audio features

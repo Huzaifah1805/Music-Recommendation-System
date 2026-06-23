@@ -189,7 +189,63 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 5. Track Player Actions
+  // 5. Real Audio Player & Web Audio API Telugu/Carnatic Synthesizer
+  let audioEl = new Audio();
+  let audioCtx = null;
+  let synthGainNode = null;
+  let synthInterval = null;
+  let currentOscillators = [];
+  let currentStep = 0;
+
+  // Carnatic Mohana Raga scale (equivalent to Major Pentatonic scale: C, D, E, G, A)
+  // Traditional Telugu melodies frequently use this scale for an uplifting acoustic/classical feel.
+  const mohanaRagaFrequencies = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00];
+  const deepDroneFrequencies = [130.81, 146.83, 164.81, 196.00]; // lower octaves for drone backing
+
+  function initAudioContext() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      synthGainNode = audioCtx.createGain();
+      synthGainNode.gain.setValueAtTime(state.volume * 0.15, audioCtx.currentTime); // keep synth at 15% volume so it accompanies the track nicely
+      synthGainNode.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  // Audio element events setup
+  audioEl.addEventListener('timeupdate', () => {
+    if (state.isPlaying && !audioEl.paused) {
+      state.playbackTime = Math.floor(audioEl.currentTime);
+      updatePlaybackProgressUI();
+    }
+  });
+
+  audioEl.addEventListener('ended', () => {
+    playNextSong();
+  });
+
+  // Safe audio loading helper
+  function loadAndPlayAudio() {
+    if (!state.playingSong) return;
+    
+    // Set volume
+    audioEl.volume = state.volume;
+    
+    // Load track
+    audioEl.src = state.playingSong.audioUrl;
+    audioEl.crossOrigin = "anonymous";
+    audioEl.load();
+
+    if (state.isPlaying) {
+      audioEl.play().catch(err => {
+        console.warn("HTML5 audio playback blocked or failed, falling back to Web Audio Synth Accompaniment:", err);
+      });
+      startSynthSequencer();
+    }
+  }
+
   function selectSong(songId) {
     state.selectedSongId = songId;
     const song = engine.songs.find(s => s.id === songId);
@@ -225,38 +281,49 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     resetPlaybackProgress();
+
+    // If already playing, load and play immediately
+    if (state.isPlaying) {
+      loadAndPlayAudio();
+    }
+    
     drawActiveTabVisuals();
   }
 
   function resetPlaybackProgress() {
     state.playbackTime = 0;
+    audioEl.currentTime = 0;
     progressBarFill.style.width = '0%';
     currentTimeLabel.textContent = '0:00';
+    stopSynthSequencer();
   }
 
   function togglePlayback() {
     if (!state.playingSong) return;
+
+    initAudioContext();
 
     if (state.isPlaying) {
       // Pause
       state.isPlaying = false;
       playPauseIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
       visualizerBars.classList.remove('animating');
-      clearInterval(state.playbackInterval);
+      audioEl.pause();
+      stopSynthSequencer();
     } else {
       // Play
       state.isPlaying = true;
       playPauseIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
       visualizerBars.classList.add('animating');
       
-      state.playbackInterval = setInterval(() => {
-        state.playbackTime++;
-        if (state.playbackTime >= state.playbackDuration) {
-          playNextSong();
-        } else {
-          updatePlaybackProgressUI();
-        }
-      }, 1000);
+      audioEl.volume = state.volume;
+      audioEl.src = state.playingSong.audioUrl;
+      audioEl.currentTime = state.playbackTime;
+      audioEl.play().catch(err => {
+        console.warn("HTML5 audio playback blocked or failed, falling back to Web Audio Synth Accompaniment:", err);
+      });
+
+      startSynthSequencer();
     }
   }
 
@@ -270,13 +337,14 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function playNextSong() {
-    // Find index of current song in recommendation playlist
     const curIndex = currentRecs.findIndex(r => r.song.id === state.selectedSongId);
     let nextIndex = curIndex + 1;
     if (nextIndex >= currentRecs.length) nextIndex = 0; // loop
     
     selectSong(currentRecs[nextIndex].song.id);
-    resetPlaybackProgress();
+    if (state.isPlaying) {
+      loadAndPlayAudio();
+    }
   }
 
   function playPrevSong() {
@@ -285,8 +353,142 @@ document.addEventListener('DOMContentLoaded', () => {
     if (prevIndex < 0) prevIndex = currentRecs.length - 1;
     
     selectSong(currentRecs[prevIndex].song.id);
-    resetPlaybackProgress();
+    if (state.isPlaying) {
+      loadAndPlayAudio();
+    }
   }
+
+  // ==========================================
+  // WEB AUDIO SEQUENCER ENGINE (Carnatic Raga Synth)
+  // ==========================================
+  function startSynthSequencer() {
+    stopSynthSequencer();
+    if (!audioCtx) return;
+
+    const tempo = state.playingSong ? state.playingSong.features.tempo : 100;
+    // Step interval = 8th note duration in ms
+    const stepIntervalMs = (60 / tempo) * 500; 
+
+    synthInterval = setInterval(() => {
+      if (!state.isPlaying || !audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      const energy = state.playingSong.features.energy;
+      const genre = state.playingSong.genre;
+
+      // 1. Play Background Tambura-style drone note on first beat of every measure (4 beats = 8 steps)
+      if (currentStep % 8 === 0) {
+        playDronePluck(now, genre);
+      }
+
+      // 2. Play Pluck Arpeggios (Carnatic Mohana Melodies)
+      // High energy tracks play note sequences on every step, lower energy play sparsely
+      const shouldPlayPluck = energy > 0.8 || (energy > 0.5 && currentStep % 2 === 0) || (currentStep % 4 === 0);
+      
+      if (shouldPlayPluck) {
+        playMelodyPluck(now, genre, energy);
+      }
+
+      currentStep = (currentStep + 1) % 16; // 16-step sequencer loop
+      
+      // Keep state.playbackTime updated if HTML5 Audio is blocked/offline
+      if (audioEl.paused || audioEl.ended || audioEl.error) {
+        state.playbackTime = Math.min(state.playbackDuration, state.playbackTime + (stepIntervalMs / 1000));
+        updatePlaybackProgressUI();
+        if (state.playbackTime >= state.playbackDuration) {
+          playNextSong();
+        }
+      }
+    }, stepIntervalMs);
+  }
+
+  function stopSynthSequencer() {
+    if (synthInterval) {
+      clearInterval(synthInterval);
+      synthInterval = null;
+    }
+    currentStep = 0;
+    currentOscillators.forEach(osc => {
+      try { osc.stop(); } catch(e) {}
+    });
+    currentOscillators = [];
+  }
+
+  function playDronePluck(now, genre) {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(synthGainNode);
+
+    // Pick lower drone pitch matching Mohana scale base
+    const baseFreq = deepDroneFrequencies[0]; // C3/C2 drone
+    osc.frequency.setValueAtTime(baseFreq, now);
+    // Add harmonic drone
+    osc.frequency.setValueAtTime(baseFreq * 1.5, now); // perfect fifth
+
+    osc.type = 'sine'; // soothing warm drone
+
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.4, now + 0.1);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 2.0);
+
+    osc.start(now);
+    osc.stop(now + 2.1);
+    currentOscillators.push(osc);
+  }
+
+  function playMelodyPluck(now, genre, energy) {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const filter = audioCtx.createBiquadFilter();
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(synthGainNode);
+
+    // Pick a note from Mohana raga based on current step pattern
+    // Telugu mass beats play faster, acoustic plays sweeping melodies
+    let noteIndex = 0;
+    if (genre === 'Mass Dance') {
+      // Dance arpeggio pattern
+      const patterns = [0, 2, 4, 3, 5, 4, 7, 6, 4, 5, 2, 3, 0, 1, 2, 0];
+      noteIndex = patterns[currentStep % patterns.length];
+    } else {
+      // Sweeping slower pentatonic melody
+      const patterns = [0, 4, 2, 5, 4, 7, 5, 8, 7, 5, 4, 2, 0, 2, 4, 0];
+      noteIndex = patterns[Math.floor(currentStep / 2) % patterns.length];
+    }
+
+    const baseFreq = mohanaRagaFrequencies[noteIndex];
+    osc.frequency.setValueAtTime(baseFreq, now);
+
+    // Filter settings for warm plucky/flute sound
+    filter.type = 'lowpass';
+    if (genre === 'Mass Dance') {
+      osc.type = 'sawtooth'; // bright electronic Tollywood beat
+      filter.frequency.setValueAtTime(1500, now);
+      filter.frequency.exponentialRampToValueAtTime(300, now + 0.2);
+    } else if (genre === 'Acoustic Classical') {
+      osc.type = 'sine'; // traditional bamboo flute tone
+      filter.frequency.setValueAtTime(800, now);
+    } else {
+      osc.type = 'triangle'; // plucky string sitar/veena tone
+      filter.frequency.setValueAtTime(1200, now);
+      filter.frequency.exponentialRampToValueAtTime(200, now + 0.25);
+    }
+
+    // Sitar/veena pluck envelope
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.8, now + 0.01);
+    
+    const decayDuration = genre === 'Acoustic Classical' ? 0.4 : 0.25;
+    gain.gain.exponentialRampToValueAtTime(0.001, now + decayDuration);
+
+    osc.start(now);
+    osc.stop(now + decayDuration + 0.1);
+    currentOscillators.push(osc);
+  }
+
 
   // 6. Navigation Tabs Controllers
   navItems.forEach(btn => {
@@ -394,6 +596,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     volumeFill.style.width = `${pct * 100}%`;
     state.volume = pct;
+    if (audioEl) {
+      audioEl.volume = pct;
+    }
+    if (synthGainNode && audioCtx) {
+      synthGainNode.gain.setValueAtTime(pct * 0.15, audioCtx.currentTime);
+    }
   });
 
   // song progress bar clicking
@@ -402,6 +610,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const rect = progressContainer.getBoundingClientRect();
     const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     state.playbackTime = Math.floor(pct * state.playbackDuration);
+    if (audioEl) {
+      audioEl.currentTime = state.playbackTime;
+    }
     updatePlaybackProgressUI();
   });
 
